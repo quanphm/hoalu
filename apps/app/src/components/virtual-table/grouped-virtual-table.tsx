@@ -208,7 +208,7 @@ function GroupedVirtualTableInner<TRow, TGroupKey extends string = string>({
 	useScrollRestoration(parentRef, scrollPositionRef);
 
 	if (items.length === 0) {
-		return emptyState;
+		return <div className="flex h-full w-full items-center justify-center">{emptyState}</div>;
 	}
 
 	return (

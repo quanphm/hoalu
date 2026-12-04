@@ -39,7 +39,7 @@ import type { ProjectedBill } from "#app/components/upcoming-bills/use-billing-p
 import type { HeaderOnlyTableFeatures } from "#app/lib/table-features.ts";
 
 const GRID_TEMPLATE =
-	"grid grid-cols-[var(--category-size)_1fr_var(--date-size)_var(--status-size)_var(--amount-size)_var(--wallet-size)_var(--action-size)]";
+	"grid grid-cols-[7.5rem_minmax(0,1fr)_7.5rem_6rem_8rem_10rem_4.5rem] xl:grid-cols-[var(--category-size)_1fr_var(--date-size)_var(--status-size)_var(--amount-size)_var(--wallet-size)_var(--action-size)]";
 
 const columns: ColumnDef<HeaderOnlyTableFeatures, SyncedAllRecurringBill>[] = [
 	{ id: "category", header: "Category" },
@@ -89,6 +89,7 @@ function BillGroupHeader({
 					<CurrencyValue
 						value={total}
 						currency={workspaceCurrency}
+						prefix="-"
 						className="text-destructive ml-auto text-sm font-semibold"
 					/>
 				)}
@@ -111,6 +112,7 @@ function BillGroupHeader({
 					<CurrencyValue
 						value={total}
 						currency={workspaceCurrency}
+						prefix="-"
 						className="text-destructive text-sm font-semibold"
 					/>
 				)}
@@ -155,13 +157,18 @@ function RecurringBillContent(props: SyncedAllRecurringBill & { nextDue?: Projec
 			<div className="flex items-center truncate px-4 py-3">
 				{nextDue ? (
 					<span
-						className={cn(
-							"truncate text-xs",
-							isOverdue ? "text-destructive font-medium" : "text-muted-foreground",
-						)}
+						className="flex min-w-0 items-baseline gap-1 text-xs"
 						title={`${formatDueDate(nextDue.date)} · ${formatDueIn(nextDue.daysUntil)}`}
 					>
-						{formatDueDate(nextDue.date)} · {formatDueIn(nextDue.daysUntil)}
+						<span className="text-muted-foreground truncate">{formatDueDate(nextDue.date)}</span>
+						<span
+							className={cn(
+								"whitespace-nowrap",
+								isOverdue ? "text-destructive font-medium" : "text-muted-foreground",
+							)}
+						>
+							· {formatDueIn(nextDue.daysUntil)}
+						</span>
 					</span>
 				) : (
 					<span className="text-muted-foreground text-sm">—</span>
@@ -264,12 +271,17 @@ function RecurringBillCardRow(props: SyncedAllRecurringBill & { nextDue?: Projec
 				</span>
 			}
 			meta={
-				<span className="flex min-w-0 items-center gap-1.5">
+				<span className="flex min-w-0 items-baseline">
 					<span className="truncate">
 						{props.category_name ?? "Uncategorized"} · {props.wallet_name}
-						{nextDue ? ` · ${formatDueDate(nextDue.date)} · ${formatDueIn(nextDue.daysUntil)}` : ""}
+						{nextDue ? ` · ${formatDueDate(nextDue.date)}` : ""}
 					</span>
-					{isOverdue ? <Badge variant="destructive">Late</Badge> : null}
+					{nextDue ? (
+						<span className={cn("whitespace-nowrap", isOverdue && "text-destructive font-medium")}>
+							{" · "}
+							{formatDueIn(nextDue.daysUntil)}
+						</span>
+					) : null}
 				</span>
 			}
 			trailing={

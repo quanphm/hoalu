@@ -70,13 +70,13 @@ function LayoutComponent() {
 											onValueChange={(value) => setTypeFilter(value as CategoryTypeFilter)}
 										>
 											<TabsList aria-label="Filter categories by type">
-												<TabsTab value="all" className="h-6!">
+												<TabsTab value="all" className="sm:h-6">
 													All
 												</TabsTab>
-												<TabsTab value="expense" className="h-6!">
+												<TabsTab value="expense" className="sm:h-6">
 													Expenses
 												</TabsTab>
-												<TabsTab value="income" className="h-6!">
+												<TabsTab value="income" className="sm:h-6">
 													Incomes
 												</TabsTab>
 											</TabsList>

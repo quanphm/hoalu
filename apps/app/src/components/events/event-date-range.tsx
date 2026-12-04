@@ -33,7 +33,7 @@ export function EventDateRange({
 		} else {
 			label = (
 				<>
-					{formatDate(startDate, format)} {" - "} {formatDate(endDate, format)}
+					{formatDate(startDate, format)} – {formatDate(endDate, format)}
 				</>
 			);
 		}

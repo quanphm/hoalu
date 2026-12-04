@@ -64,8 +64,8 @@ function EventContent(event: SyncedEvent) {
 			: progress >= 100
 				? "bg-destructive"
 				: progress >= 80
-					? "bg-orange-400 dark:bg-orange-500"
-					: "bg-emerald-500 dark:bg-emerald-400";
+					? "bg-warning"
+					: "bg-success";
 
 	const progressTextColor =
 		progress == null
@@ -73,19 +73,13 @@ function EventContent(event: SyncedEvent) {
 			: progress >= 100
 				? "text-destructive"
 				: progress >= 80
-					? "text-orange-500 dark:text-orange-400"
+					? "text-warning"
 					: "text-muted-foreground";
 
 	return (
 		<>
 			<div className="flex items-center truncate px-4 py-3">
-				<p
-					className={cn(
-						"truncate text-sm font-medium",
-						event.status === "closed" && "text-muted-foreground",
-					)}
-					title={event.title}
-				>
+				<p className="truncate text-sm font-medium" title={event.title}>
 					{event.title}
 				</p>
 			</div>
@@ -105,10 +99,6 @@ function EventContent(event: SyncedEvent) {
 							convertedAmount: event.realBudget,
 							currency: event.budget_currency || workspaceCurrency,
 						}}
-						className={cn(
-							"text-sm font-medium",
-							event.status === "closed" && "text-muted-foreground",
-						)}
 					/>
 				) : (
 					<span className="text-muted-foreground text-sm">-</span>
@@ -122,10 +112,6 @@ function EventContent(event: SyncedEvent) {
 						convertedAmount: event.totalSpent,
 						currency: event.budget_currency || workspaceCurrency,
 					}}
-					className={cn(
-						"text-sm font-medium",
-						event.status === "closed" && "text-muted-foreground",
-					)}
 				/>
 			</div>
 			<div className="flex items-center gap-2 px-4 py-3">
@@ -135,10 +121,7 @@ function EventContent(event: SyncedEvent) {
 							<ProgressIndicator className={progressColor} />
 						</ProgressTrack>
 						<span
-							className={cn(
-								"w-8 text-right text-[10px] font-medium tabular-nums",
-								progressTextColor,
-							)}
+							className={cn("w-8 text-right text-xs font-medium tabular-nums", progressTextColor)}
 						>
 							{percentFormatter.format(progress / 100)}
 						</span>
@@ -167,11 +150,7 @@ function EventCardRow(event: SyncedEvent) {
 
 	return (
 		<MobileListRow
-			primary={
-				<span className={cn("truncate", event.status === "closed" && "text-muted-foreground")}>
-					{event.title}
-				</span>
-			}
+			primary={<span className="truncate">{event.title}</span>}
 			meta={
 				event.start_date || event.end_date ? (
 					<EventDateRange
@@ -193,7 +172,6 @@ function EventCardRow(event: SyncedEvent) {
 							convertedAmount: event.totalSpent,
 							currency: event.budget_currency || workspaceCurrency,
 						}}
-						className={cn(event.status === "closed" && "text-muted-foreground")}
 					/>
 				</>
 			}

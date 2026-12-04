@@ -1,18 +1,19 @@
 import { Badge } from "@hoalu/ui/badge";
 import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "@hoalu/ui/empty";
 import { cn } from "@hoalu/ui/utils";
+import { useValue } from "@legendapp/state/react";
 import { useNavigate, useParams } from "@tanstack/react-router";
 import { type ColumnDef } from "@tanstack/react-table";
 import { memo, useCallback, type MutableRefObject, type ReactNode } from "react";
 
-import { type CategoryTypeFilter } from "#app/atoms/categories.ts";
+import { type CategoryTypeFilter, categorySearchKeywords$ } from "#app/atoms/categories.ts";
 import {
 	type SyncedCategory,
 	useFilteredCategories,
 } from "#app/components/categories/use-categories.ts";
 import { GroupedVirtualTable } from "#app/components/virtual-table/grouped-virtual-table.tsx";
 import { MobileListRow } from "#app/components/virtual-table/mobile-list-row.tsx";
-import { createCategoryTheme } from "#app/helpers/colors.ts";
+import { createCategoryTheme, createChartColor } from "#app/helpers/colors.ts";
 import { CATEGORY_TYPE_LABELS } from "#app/helpers/constants.ts";
 
 import type { HeaderOnlyTableFeatures } from "#app/lib/table-features.ts";
@@ -102,6 +103,7 @@ function CategoryList({
 	scrollRef?: MutableRefObject<number>;
 }) {
 	const categories = useFilteredCategories();
+	const searchKeywords = useValue(categorySearchKeywords$).trim();
 	const navigate = useNavigate();
 	const { slug } = useParams({ from: "/_dashboard/$slug" });
 
@@ -132,7 +134,15 @@ function CategoryList({
 	const renderCardRow = useCallback(
 		(item: SyncedCategory, _isSelected: boolean) => (
 			<MobileListRow
-				primary={<CategoryBadge name={item.name} color={item.color} />}
+				primary={
+					<span className="flex min-w-0 items-center gap-1.5">
+						<span
+							className={cn("size-2 shrink-0 rounded-full", createChartColor(item.color))}
+							aria-hidden="true"
+						/>
+						<span className="truncate">{item.name}</span>
+					</span>
+				}
 				meta={item.description || "—"}
 			/>
 		),
@@ -153,7 +163,20 @@ function CategoryList({
 			onSelectItem={handleSelect}
 			enableKeyboardNav={false}
 			scrollPositionRef={scrollRef}
-			emptyState={emptyStates[typeFilter]}
+			emptyState={
+				searchKeywords ? (
+					<Empty>
+						<EmptyHeader>
+							<EmptyTitle>No matching categories</EmptyTitle>
+							<EmptyDescription>
+								Nothing matches “{searchKeywords}”. Try another name or clear the search.
+							</EmptyDescription>
+						</EmptyHeader>
+					</Empty>
+				) : (
+					emptyStates[typeFilter]
+				)
+			}
 			label="Categories"
 			renderRow={renderRow}
 		/>

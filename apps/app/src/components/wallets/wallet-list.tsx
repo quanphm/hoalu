@@ -48,9 +48,9 @@ function WalletGroupHeader({ type, total }: { type: WalletTypeSchema; total: num
 
 function WalletStatusBadge({ isActive }: { isActive: boolean }) {
 	return isActive ? (
-		<Badge variant="success">Active</Badge>
+		<Badge variant="success">In use</Badge>
 	) : (
-		<Badge variant="muted">Inactive</Badge>
+		<Badge variant="muted">Retired</Badge>
 	);
 }
 
