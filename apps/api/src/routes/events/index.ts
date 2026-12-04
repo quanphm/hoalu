@@ -217,7 +217,7 @@ const route = app
 			if (payload.budget !== undefined) {
 				updatePayload.budget =
 					payload.budget != null
-						? monetary.fromRealAmount(payload.budget, payload.currency ?? existing.currency)
+						? monetary.toRealAmount(payload.budget, payload.currency ?? existing.currency)
 						: null;
 			}
 			if (payload.status !== undefined) {
