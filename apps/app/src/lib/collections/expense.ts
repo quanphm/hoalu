@@ -28,7 +28,7 @@ const ExpenseCollectionSchema = z.object({
 	created_at: IsoDateSchema,
 });
 
-const factory = createCollectionFactory("expense", (slug: string) => {
+const factory = createCollectionFactory((slug: string) => {
 	const options = electricCollectionOptions({
 		id: `expense-${slug}`,
 		getKey: (item) => item.id,

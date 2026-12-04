@@ -31,7 +31,7 @@ const RecurringBillCollectionSchema = z.object({
 	updated_at: z.string(),
 });
 
-const factory = createCollectionFactory("recurring-bill", (slug: string) => {
+const factory = createCollectionFactory((slug: string) => {
 	const options = electricCollectionOptions({
 		id: `recurring-bill-${slug}`,
 		getKey: (item) => item.id,

@@ -93,16 +93,6 @@ export const listWorkspaceSummariesOptions = () => {
 	});
 };
 
-export const getWorkspaceSummaryOptions = (id: string) => {
-	return queryOptions({
-		queryKey: workspaceKeys.summary(id),
-		queryFn: async () => {
-			const res = await apiClient.workspaces.getSummary(id);
-			return res;
-		},
-	});
-};
-
 export const getActiveMemberOptions = (slug: string) => {
 	return queryOptions({
 		queryKey: memberKeys.all(slug),

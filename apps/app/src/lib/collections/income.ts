@@ -28,7 +28,7 @@ const IncomeCollectionSchema = z.object({
 
 export type IncomeCollectionItem = z.infer<typeof IncomeCollectionSchema>;
 
-const factory = createCollectionFactory("income", (slug: string) => {
+const factory = createCollectionFactory((slug: string) => {
 	const options = electricCollectionOptions({
 		id: `income-${slug}`,
 		getKey: (item) => item.id,

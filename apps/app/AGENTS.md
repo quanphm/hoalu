@@ -42,7 +42,7 @@ Hoalu frontend react app.
 - **Build**: `vite build` / `vite` (dev)
 - **Main Entry**: `src/main.tsx`
 - **Key Files**:
-  - `src/lib/api-client.ts` - Hono RPC client (634 lines)
+  - `src/lib/api-client.ts` - hand-written wrapper over the Hono RPC client (170 lines; files, quick-entry parse, workspace summaries)
   - `src/lib/schema.ts` - Frontend type definitions & Zod schemas (167 lines)
   - `src/lib/auth-client.ts` - Better Auth client setup (workspaceClient plugin)
   - `src/lib/query-client.ts` - TanStack Query client setup

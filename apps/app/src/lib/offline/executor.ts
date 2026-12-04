@@ -8,6 +8,7 @@ import {
 	recurringBillCollectionFactory,
 	walletCollectionFactory,
 } from "#app/lib/collections/index.ts";
+import { shouldRetryMutation } from "#app/lib/offline/errors.ts";
 import { createMutationFns } from "#app/lib/offline/mutation-fns.ts";
 
 const executorBySlug = new Map<string, ReturnType<typeof startOfflineExecutor>>();
@@ -61,6 +62,7 @@ function createExecutor(slug: string) {
 			recurringBill,
 		},
 		mutationFns: createMutationFns(slug, awaitTx),
+		shouldRetry: shouldRetryMutation,
 		storage: new IndexedDBAdapter(`hoalu-offline-${slug}`),
 		onStorageFailure: (diagnostic) => {
 			console.warn("[offline] outbox storage unavailable:", diagnostic.message);

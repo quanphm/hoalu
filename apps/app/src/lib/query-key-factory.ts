@@ -13,7 +13,6 @@ export const workspaceKeys = {
 	logo: (slug: string) => [...workspaceKeys.withSlug(slug), "logo"] as const,
 	invitations: (slug: string) => [...workspaceKeys.withSlug(slug), "invitations"] as const,
 	summaries: () => [...workspaceKeys.all, "summaries"] as const,
-	summary: (id: string) => [...workspaceKeys.all, "summary", id] as const,
 };
 
 export const memberKeys = {
@@ -24,6 +23,5 @@ export const memberKeys = {
 
 export const fileKeys = {
 	all: (slug: string) => fileKeys["~withWorkspace"](slug),
-	withId: (slug: string, id: string) => [...fileKeys.all(slug), "id", id] as const,
 	"~withWorkspace": (slug: string) => [...workspaceKeys.withSlug(slug), "files"] as const,
 };

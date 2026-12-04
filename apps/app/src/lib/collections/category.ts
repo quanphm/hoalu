@@ -19,7 +19,7 @@ const CategoryCollectionSchema = z.object({
 	color: ColorSchema,
 });
 
-const factory = createCollectionFactory("category", (slug: string) => {
+const factory = createCollectionFactory((slug: string) => {
 	const options = electricCollectionOptions({
 		id: `category-${slug}`,
 		getKey: (item) => item.id,
