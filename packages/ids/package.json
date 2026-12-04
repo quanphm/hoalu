@@ -1,6 +1,6 @@
 {
 	"name": "@hoalu/ids",
-	"version": "0.35.1",
+	"version": "0.36.0",
 	"private": true,
 	"description": "ID generation and slug utilities for Hoalu",
 	"type": "module",
