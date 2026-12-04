@@ -9,7 +9,11 @@ import {
 	walletCollectionFactory,
 } from "#app/lib/collections/index.ts";
 import { shouldRetryMutation } from "#app/lib/offline/errors.ts";
-import { createMutationFns } from "#app/lib/offline/mutation-fns.ts";
+import {
+	createMutationFns,
+	type EntityAwaiters,
+	type EntityCollections,
+} from "#app/lib/offline/mutation-fns.ts";
 
 const executorBySlug = new Map<string, ReturnType<typeof startOfflineExecutor>>();
 
@@ -36,32 +40,27 @@ function txWaiter(collection: {
 }
 
 function createExecutor(slug: string) {
-	const expense = expenseCollectionFactory(slug);
-	const income = incomeCollectionFactory(slug);
-	const category = categoryCollectionFactory(slug);
-	const wallet = walletCollectionFactory(slug);
-	const event = eventCollectionFactory(slug);
-	const recurringBill = recurringBillCollectionFactory(slug);
+	const collections: EntityCollections = {
+		expense: expenseCollectionFactory(slug),
+		income: incomeCollectionFactory(slug),
+		category: categoryCollectionFactory(slug),
+		wallet: walletCollectionFactory(slug),
+		event: eventCollectionFactory(slug),
+		recurringBill: recurringBillCollectionFactory(slug),
+	};
 
-	const awaitTx = {
-		expense: txWaiter(expense),
-		income: txWaiter(income),
-		category: txWaiter(category),
-		wallet: txWaiter(wallet),
-		event: txWaiter(event),
-		recurringBill: txWaiter(recurringBill),
+	const awaitTx: EntityAwaiters = {
+		expense: txWaiter(collections.expense),
+		income: txWaiter(collections.income),
+		category: txWaiter(collections.category),
+		wallet: txWaiter(collections.wallet),
+		event: txWaiter(collections.event),
+		recurringBill: txWaiter(collections.recurringBill),
 	};
 
 	const executor = startOfflineExecutor({
-		collections: {
-			expense,
-			income,
-			category,
-			wallet,
-			event,
-			recurringBill,
-		},
-		mutationFns: createMutationFns(slug, awaitTx),
+		collections,
+		mutationFns: createMutationFns(slug, collections, awaitTx),
 		shouldRetry: shouldRetryMutation,
 		storage: new IndexedDBAdapter(`hoalu-offline-${slug}`),
 		onStorageFailure: (diagnostic) => {

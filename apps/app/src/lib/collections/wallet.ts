@@ -22,6 +22,8 @@ const WalletCollectionSchema = z.object({
 	created_at: IsoDateSchema,
 });
 
+export type WalletCollectionItem = z.infer<typeof WalletCollectionSchema>;
+
 const factory = createCollectionFactory((slug: string) => {
 	const options = electricCollectionOptions({
 		id: `wallet-${slug}`,

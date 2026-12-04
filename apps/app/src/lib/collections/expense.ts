@@ -28,6 +28,8 @@ const ExpenseCollectionSchema = z.object({
 	created_at: IsoDateSchema,
 });
 
+export type ExpenseCollectionItem = z.infer<typeof ExpenseCollectionSchema>;
+
 const factory = createCollectionFactory((slug: string) => {
 	const options = electricCollectionOptions({
 		id: `expense-${slug}`,

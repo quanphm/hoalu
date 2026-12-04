@@ -84,9 +84,7 @@ export function CreateRecurringBillForm({ defaultDate, onSuccess }: CreateRecurr
 					<form.Subscribe
 						selector={(s) => s.values.repeat}
 						children={(repeat) => (
-							<div
-								className={repeat === "daily" || repeat === "none" ? "" : "grid grid-cols-2 gap-4"}
-							>
+							<div className={repeat === "daily" ? "" : "grid grid-cols-2 gap-4"}>
 								<form.AppField
 									name="repeat"
 									children={(field) => (
