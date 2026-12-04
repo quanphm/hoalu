@@ -17,6 +17,7 @@ import { routeTree } from "./routeTree.gen";
 verifyEnv();
 
 void requestPersistentStorage();
+void initPersistence();
 
 const router = createTanStackRouter({
 	routeTree,
@@ -67,7 +68,6 @@ if (rootElement) {
 	const root = createRoot(rootElement);
 
 	async function bootstrap() {
-		await initPersistence();
 		await initQueryPersistence();
 		root.render(
 			<StrictMode>

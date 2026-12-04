@@ -211,11 +211,20 @@ Reads sync through Electric into TanStack DB collections persisted in browser SQ
 
 1. `useLocalMutation` (`lib/offline/use-local-mutation.ts`) wraps `executor.createOfflineAction`. `prepare` adds client-generated ids, `onMutate` applies `collection.insert/update/delete` **synchronously**, `mutationFns` does the network call.
 2. `lib/offline/mutation-fns.ts` maps a collection row (snake_case) to the API payload (camelCase), calls `honoClient.bff.*`, then awaits `awaitTxId`. It enters permanent failures as `NonRetriableError` (rollback) and everything else as `HttpError` (retry).
-3. The executor is created per workspace in `lib/offline/executor.ts` and started from the `/_dashboard/$slug` loader — that loader call is what restores pending optimistic rows after a reload, so do not remove it.
+3. The executor is created per workspace in `lib/offline/executor.ts` and started by `openWorkspace` (`lib/workspace-bootstrap.ts`) from the `/_dashboard/$slug` loader — that call is what restores pending optimistic rows after a reload, so do not remove it.
 
 Collections must stay handler-free (`onInsert`/`onUpdate`/`onDelete`): the executor supplies its own mutation function, so a handler would either never run or run twice. Adding a write means adding a named mutation function, not a handler.
 
-Offline reload also depends on `lib/query-persistence.ts` (session + workspace queries) and `lib/collections/persistence.ts` (SQLite opened before the router mounts).
+Offline reload also depends on `lib/query-persistence.ts` (session + workspace queries) and `lib/collections/persistence.ts` (SQLite opened before any collection factory runs).
+
+### Workspace boot
+
+`lib/workspace-bootstrap.ts` is the only way into a workspace. `openWorkspace(slug)` opens SQLite before a collection can be built, runs the shell query, the four collection preloads and the three derived-view warmers, starts the executor, and returns one result the route renders from. No call site re-derives "can I show this workspace" from separate flags.
+
+- `status: "unusable"` is the only case that redirects: no saved workspace details and no network. The loader toasts once and returns to the picker. Every other outcome renders the workspace — an offline reload with restored data is not a failure, so it must not toast or redirect.
+- `shell` is `fresh` when the details were fetched this boot and `restored` when they came from the restored query cache. `collections` is `fresh` when the boot reached the server with no sync error, `restored` when the rows on screen are saved rows (offline, or a sync error with rows present), `unavailable` when there are none. `writes` is `durable` only when the offline outbox started on real storage, and `persistence` reports whether browser SQLite opened.
+- The route shows a status strip for `collections: "restored" | "unavailable"`, `writes: "volatile"` and `persistence: "unavailable"`. A healthy boot renders nothing extra, and a degraded-but-usable one stays quiet in the toast layer.
+- `main.tsx` starts `initPersistence()` without awaiting it so the first screen is not blocked; `openWorkspace` awaits that same promise. That ordering, not `main.tsx`, is what keeps the SQLite open off the navigation and ahead of every collection factory.
 
 ### Data Layer
 
