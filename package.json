@@ -15,15 +15,15 @@
 		"repos:sync": "bash scripts/sync-repos.sh"
 	},
 	"devDependencies": {
-		"@types/node": "^25.9.9",
-		"knip": "^6.48.0",
+		"@types/node": "^25.9.12",
+		"knip": "^6.50.0",
 		"oxfmt": "^0.53.0",
-		"oxlint": "^1.94.0",
-		"oxlint-tsgolint": "^7.0.2008",
+		"oxlint": "^1.96.0",
+		"oxlint-tsgolint": "^7.0.2009",
 		"tsx": "^4.23.15",
 		"turbo": "^2.11.13",
 		"typescript": "^7.0.2",
-		"vite": "^8.3.8"
+		"vite": "^8.4.1"
 	},
 	"packageManager": "pnpm@12.18.0"
 }
