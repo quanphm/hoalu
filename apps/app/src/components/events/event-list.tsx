@@ -6,10 +6,11 @@ import { useNavigate, useParams } from "@tanstack/react-router";
 import { type ColumnDef } from "@tanstack/react-table";
 import { memo, useCallback, useMemo, type MutableRefObject } from "react";
 
-import { EventDateRangeColumn } from "#app/components/events/event-date-range.tsx";
+import { EventDateRange, EventDateRangeColumn } from "#app/components/events/event-date-range.tsx";
 import { type SyncedEvent, useLiveQueryEvents } from "#app/components/events/use-events.ts";
 import { TransactionAmount } from "#app/components/transaction-amount.tsx";
 import { GroupedVirtualTable } from "#app/components/virtual-table/grouped-virtual-table.tsx";
+import { MobileListRow } from "#app/components/virtual-table/mobile-list-row.tsx";
 import { useWorkspace } from "#app/hooks/use-workspace.ts";
 
 import type { HeaderOnlyTableFeatures } from "#app/lib/table-features.ts";
@@ -18,8 +19,10 @@ const percentFormatter = new Intl.NumberFormat("en-US", {
 	style: "percent",
 });
 
+// Below `xl` the pane is narrower than the token widths (a 1024 px viewport leaves ~800 px next
+// to the sidebar), so the tracks compress; `xl` restores the shared tokens.
 const GRID_TEMPLATE =
-	"grid grid-cols-[1fr_var(--date-size)_var(--date-size)_var(--status-size)_var(--amount-size)_var(--amount-size)_var(--progress-size)]";
+	"grid grid-cols-[minmax(0,1fr)_6.5rem_6.5rem_5.25rem_7.75rem_7.75rem_7.75rem] xl:grid-cols-[1fr_var(--date-size)_var(--date-size)_var(--status-size)_var(--amount-size)_var(--amount-size)_var(--progress-size)]";
 
 const columns: ColumnDef<HeaderOnlyTableFeatures, SyncedEvent>[] = [
 	{ id: "name", header: "Name" },
@@ -31,15 +34,29 @@ const columns: ColumnDef<HeaderOnlyTableFeatures, SyncedEvent>[] = [
 	{ id: "progress", header: "Progress" },
 ];
 
+function getProgress(event: SyncedEvent): number | null {
+	if (!event.realBudget || event.realBudget <= 0) return null;
+	return Math.min((event.totalSpent / event.realBudget) * 100, 999);
+}
+
+function EventStatusBadge({ status }: { status: SyncedEvent["status"] }) {
+	return status === "open" ? (
+		<Badge variant="outline" className="text-success border-success/30 bg-success/10">
+			Open
+		</Badge>
+	) : (
+		<Badge variant="outline" className="text-muted-foreground">
+			Closed
+		</Badge>
+	);
+}
+
 function EventContent(event: SyncedEvent) {
 	const {
 		metadata: { currency: workspaceCurrency },
 	} = useWorkspace();
 
-	const progress =
-		event.realBudget && event.realBudget > 0
-			? Math.min((event.totalSpent / event.realBudget) * 100, 999)
-			: null;
+	const progress = getProgress(event);
 
 	const progressColor =
 		progress == null
@@ -78,15 +95,7 @@ function EventContent(event: SyncedEvent) {
 				className={cn(event.status === "closed" && "text-muted-foreground")}
 			/>
 			<div className="flex items-center px-4 py-3">
-				{event.status === "open" ? (
-					<Badge variant="outline" className="text-success border-success/30 bg-success/10">
-						Open
-					</Badge>
-				) : (
-					<Badge variant="outline" className="text-muted-foreground">
-						Closed
-					</Badge>
-				)}
+				<EventStatusBadge status={event.status} />
 			</div>
 			<div className="flex items-center justify-end px-4 py-3">
 				{event.realBudget ? (
@@ -151,6 +160,47 @@ const emptyState = (
 	</Empty>
 );
 
+function EventCardRow(event: SyncedEvent) {
+	const {
+		metadata: { currency: workspaceCurrency },
+	} = useWorkspace();
+
+	return (
+		<MobileListRow
+			primary={
+				<span className={cn("truncate", event.status === "closed" && "text-muted-foreground")}>
+					{event.title}
+				</span>
+			}
+			meta={
+				event.start_date || event.end_date ? (
+					<EventDateRange
+						startDate={event.start_date}
+						endDate={event.end_date}
+						className={cn("text-xs", event.status === "closed" && "text-muted-foreground")}
+					/>
+				) : (
+					"—"
+				)
+			}
+			trailing={
+				<>
+					<EventStatusBadge status={event.status} />
+					<TransactionAmount
+						type="expense"
+						data={{
+							amount: event.totalSpent,
+							convertedAmount: event.totalSpent,
+							currency: event.budget_currency || workspaceCurrency,
+						}}
+						className={cn(event.status === "closed" && "text-muted-foreground")}
+					/>
+				</>
+			}
+		/>
+	);
+}
+
 function EventList({ scrollRef }: { scrollRef?: MutableRefObject<number> }) {
 	const events = useLiveQueryEvents();
 	const navigate = useNavigate();
@@ -187,6 +237,11 @@ function EventList({ scrollRef }: { scrollRef?: MutableRefObject<number> }) {
 		[],
 	);
 
+	const renderCardRow = useCallback(
+		(item: SyncedEvent, _isSelected: boolean) => <EventCardRow {...item} />,
+		[],
+	);
+
 	return (
 		<GroupedVirtualTable<SyncedEvent>
 			items={sortedEvents}
@@ -194,6 +249,7 @@ function EventList({ scrollRef }: { scrollRef?: MutableRefObject<number> }) {
 			columns={columns}
 			gridTemplate={GRID_TEMPLATE}
 			renderRow={renderRow}
+			renderCardRow={renderCardRow}
 			estimateRowSize={45}
 			onSelectItem={handleSelect}
 			enableKeyboardNav={true}

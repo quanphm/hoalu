@@ -119,7 +119,11 @@ function SectionItem({
 
 	if (shouldUseTabletLayout) {
 		return (
-			<div className={cn(`col-span-${tabletSpan} overflow-auto`, className)} {...props}>
+			<div
+				className={cn("overflow-auto", className)}
+				style={{ gridColumn: `span ${tabletSpan} / span ${tabletSpan}` }}
+				{...props}
+			>
 				{children}
 			</div>
 		);

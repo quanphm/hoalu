@@ -7,6 +7,7 @@ import { memo, useCallback, useMemo, type MutableRefObject, type ReactNode } fro
 
 import { UserAvatar } from "#app/components/user-avatar.tsx";
 import { GroupedVirtualTable } from "#app/components/virtual-table/grouped-virtual-table.tsx";
+import { MobileListRow } from "#app/components/virtual-table/mobile-list-row.tsx";
 import { WalletDropdownMenu, WalletIcon } from "#app/components/wallets/wallet-actions.tsx";
 import { AVAILABLE_WALLET_TYPE_OPTIONS } from "#app/helpers/constants.ts";
 
@@ -45,6 +46,14 @@ function WalletGroupHeader({ type, total }: { type: WalletTypeSchema; total: num
 	);
 }
 
+function WalletStatusBadge({ isActive }: { isActive: boolean }) {
+	return isActive ? (
+		<Badge variant="success">Active</Badge>
+	) : (
+		<Badge variant="muted">Inactive</Badge>
+	);
+}
+
 function WalletContent(props: WalletSchema) {
 	return (
 		<>
@@ -66,11 +75,7 @@ function WalletContent(props: WalletSchema) {
 				)}
 			</div>
 			<div className="flex items-center px-4 py-3">
-				{props.isActive ? (
-					<Badge variant="success">Active</Badge>
-				) : (
-					<Badge variant="muted">Inactive</Badge>
-				)}
+				<WalletStatusBadge isActive={props.isActive} />
 			</div>
 			<div className="flex min-w-0 items-center gap-1.5 px-4 py-3">
 				<UserAvatar className="size-5" name={props.owner.name} image={props.owner.image} />
@@ -82,6 +87,37 @@ function WalletContent(props: WalletSchema) {
 				<WalletDropdownMenu id={props.id} />
 			</div>
 		</>
+	);
+}
+
+function WalletCardRow(props: WalletSchema) {
+	return (
+		<MobileListRow
+			primary={
+				<span className={cn("truncate", !props.isActive && "text-muted-foreground")}>
+					{props.name}
+				</span>
+			}
+			meta={
+				<span className="flex min-w-0 items-center gap-1.5">
+					<UserAvatar
+						className="size-4 shrink-0"
+						name={props.owner.name}
+						image={props.owner.image}
+					/>
+					<span className="truncate">
+						{props.owner.name}
+						{props.description ? ` · ${props.description}` : ""}
+					</span>
+				</span>
+			}
+			trailing={
+				<div className="flex items-center gap-1">
+					<WalletStatusBadge isActive={props.isActive} />
+					<WalletDropdownMenu id={props.id} />
+				</div>
+			}
+		/>
 	);
 }
 
@@ -162,6 +198,11 @@ function WalletList({
 		[],
 	);
 
+	const renderCardRow = useCallback(
+		(item: WalletSchema, _isSelected: boolean) => <WalletCardRow {...item} />,
+		[],
+	);
+
 	return (
 		<GroupedVirtualTable<WalletSchema, WalletTypeSchema>
 			items={filtered}
@@ -172,6 +213,7 @@ function WalletList({
 			columns={columns}
 			gridTemplate={GRID_TEMPLATE}
 			estimateRowSize={45}
+			renderCardRow={renderCardRow}
 			onSelectItem={handleSelect}
 			enableKeyboardNav={true}
 			scrollPositionRef={scrollRef}

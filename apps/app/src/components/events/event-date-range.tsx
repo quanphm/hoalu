@@ -17,7 +17,12 @@ function formatDate(dateStr: string, format: string): string {
 	}
 }
 
-export function EventDateRange({ startDate, endDate, format = "dd/MM/yyyy" }: EventDateRangeProps) {
+export function EventDateRange({
+	startDate,
+	endDate,
+	format = "dd/MM/yyyy",
+	className,
+}: EventDateRangeProps) {
 	if (!startDate && !endDate) return null;
 
 	let label: React.ReactNode;
@@ -38,7 +43,9 @@ export function EventDateRange({ startDate, endDate, format = "dd/MM/yyyy" }: Ev
 		label = <>Until {formatDate(endDate!, format)}</>;
 	}
 
-	return <div className="text-muted-foreground flex items-center text-sm">{label}</div>;
+	return (
+		<div className={cn("text-muted-foreground flex items-center text-sm", className)}>{label}</div>
+	);
 }
 
 export function EventDateRangeColumn({
