@@ -13,19 +13,18 @@ import { Input } from "@hoalu/ui/input";
 import { Label } from "@hoalu/ui/label";
 import { SelectNative } from "@hoalu/ui/select-native";
 import { useValue } from "@legendapp/state/react";
-import { useSuspenseQuery } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { EditorContent, useEditor, useEditorState } from "@tiptap/react";
 import { useMemo, useState, useCallback, useEffect } from "react";
 
 import { currentDialog$, scanQueueReviewDialog } from "#app/atoms/dialogs.ts";
 import { scannedReceipts$, draftExpense$, scannedReceiptJobId$ } from "#app/atoms/expenses.ts";
+import { useLiveQueryCategories } from "#app/components/categories/use-categories.ts";
 import { TransactionAmountInput } from "#app/components/forms/transaction-amount.tsx";
 import { extensions } from "#app/components/tiptap.tsx";
 import { formatCurrency } from "#app/helpers/currency.ts";
 import { useWorkspace } from "#app/hooks/use-workspace.ts";
 import { receiptScanQueue } from "#app/lib/queues/receipt-scan-queue.ts";
-import { categoriesQueryOptions } from "#app/services/query-options.ts";
 
 import type { ReceiptData } from "#app/hooks/use-receipt-scan.ts";
 
@@ -84,7 +83,7 @@ export function ScanQueueReviewDialogContent() {
 	const jobId = currentDialog?.data?.jobId as string | undefined;
 	const queue = useValue(receiptScanQueue.queue$);
 	const workspace = useWorkspace();
-	const { data: categories } = useSuspenseQuery(categoriesQueryOptions(workspace.slug));
+	const categories = useLiveQueryCategories() ?? [];
 	const setDraftExpense = draftExpense$.set;
 	const setScannedReceipts = scannedReceipts$.set;
 	const navigate = useNavigate();

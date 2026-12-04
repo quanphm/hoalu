@@ -5,6 +5,7 @@ import { useWorkspace } from "#app/hooks/use-workspace.ts";
 import { createDerivedViewCache } from "#app/lib/collections/derived-view-cache.ts";
 import { expenseCollectionFactory, walletCollectionFactory } from "#app/lib/collections/index.ts";
 
+import type { WalletSchema } from "#app/lib/schema.ts";
 import type { WalletTypeSchema } from "@hoalu/schema/schema";
 
 function buildWalletView(slug: string) {
@@ -27,6 +28,7 @@ function buildWalletView(slug: string) {
 					wallet.type,
 					wallet.is_active,
 					wallet.owner_id,
+					wallet.created_at,
 				])
 				.select(({ wallet }) => ({
 					id: wallet.id,
@@ -36,6 +38,7 @@ function buildWalletView(slug: string) {
 					type: wallet.type,
 					isActive: wallet.is_active,
 					ownerId: wallet.owner_id,
+					createdAt: wallet.created_at,
 					total: count(wallet.id),
 				})),
 	});
@@ -59,14 +62,20 @@ export function clearWalletView(slug?: string) {
 	walletViews.clear();
 }
 
-export function useLiveQueryWallets() {
+export function useLiveQueryWallets(): WalletSchema[] {
 	const workspace = useWorkspace();
 	const view = getWalletView(workspace.slug);
 
 	const memberMap = useMemo(() => {
-		const map = new Map<string, { id: string; name: string }>();
+		const map = new Map<string, WalletSchema["owner"]>();
 		for (const member of workspace.members) {
-			map.set(member.userId, { id: member.userId, name: member.user.name });
+			map.set(member.userId, {
+				id: member.user.id,
+				publicId: member.user.publicId,
+				name: member.user.name,
+				email: member.user.email,
+				image: member.user.image ?? null,
+			});
 		}
 		return map;
 	}, [workspace.members]);
@@ -77,8 +86,21 @@ export function useLiveQueryWallets() {
 		if (!data) return [];
 		return data
 			.map((wallet) => ({
-				...wallet,
-				owner: memberMap.get(wallet.ownerId) ?? { id: wallet.ownerId, name: "Unknown" },
+				id: wallet.id,
+				name: wallet.name,
+				description: wallet.description,
+				currency: wallet.currency,
+				type: wallet.type,
+				isActive: wallet.isActive,
+				createdAt: wallet.createdAt,
+				owner: memberMap.get(wallet.ownerId) ?? {
+					id: wallet.ownerId,
+					publicId: "",
+					name: "Unknown",
+					email: "",
+					image: null,
+				},
+				total: wallet.total,
 			}))
 			.sort((a, b) => b.total - a.total);
 	}, [data, memberMap]);

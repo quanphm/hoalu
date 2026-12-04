@@ -229,7 +229,7 @@ Offline reload also depends on `lib/query-persistence.ts` (session + workspace q
 ### Data Layer
 
 **Query Key Factory** (`lib/query-key-factory.ts`):
-Uses structured query keys for all resources: workspaceKeys, expenseKeys, incomeKeys, categoryKeys, walletKeys, eventKeys, recurringBillKeys, taskKeys, fileKeys, memberKeys, authKeys
+Only the resources that still read over HTTP have keys: workspaceKeys, memberKeys, fileKeys, authKeys. Every expense, income, category, wallet, event and bill read goes through a collection, so their key factories are gone — do not reintroduce them, and do not add cache invalidation for a collection-backed write.
 
 **Collections** (`lib/collections/` - 9 files):
 

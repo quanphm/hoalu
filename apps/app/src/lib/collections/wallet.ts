@@ -1,4 +1,4 @@
-import { CurrencySchema, WalletTypeSchema } from "@hoalu/schema/schema";
+import { CurrencySchema, IsoDateSchema, WalletTypeSchema } from "@hoalu/schema/schema";
 import { persistedCollectionOptions } from "@tanstack/browser-db-sqlite-persistence";
 import { electricCollectionOptions } from "@tanstack/electric-db-collection";
 import { BasicIndex, createCollection } from "@tanstack/react-db";
@@ -19,6 +19,7 @@ const WalletCollectionSchema = z.object({
 	type: WalletTypeSchema,
 	is_active: z.boolean(),
 	owner_id: z.uuid(),
+	created_at: IsoDateSchema,
 });
 
 const factory = createCollectionFactory("wallet", (slug: string) => {

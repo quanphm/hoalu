@@ -19,16 +19,7 @@ import {
 } from "#app/lib/collections/index.ts";
 import { MUTATION_FNS } from "#app/lib/offline/mutation-fns.ts";
 import { useCurrentUserId, useLocalMutation } from "#app/lib/offline/use-local-mutation.ts";
-import {
-	categoryKeys,
-	eventKeys,
-	expenseKeys,
-	fileKeys,
-	incomeKeys,
-	recurringBillKeys,
-	walletKeys,
-	workspaceKeys,
-} from "#app/lib/query-key-factory.ts";
+import { fileKeys, workspaceKeys } from "#app/lib/query-key-factory.ts";
 import { playConfirmSound, playDropSound } from "#app/lib/sound-effects.ts";
 
 import type { SyncedExpense } from "#app/components/expenses/use-expenses.ts";
@@ -882,6 +873,7 @@ export function useCreateWallet() {
 					type: payload.type,
 					is_active: payload.isActive ?? true,
 					owner_id: ownerId,
+					created_at: new Date().toISOString(),
 				});
 			},
 			success: { title: "Wallet created.", sound: playConfirmSound },

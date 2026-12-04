@@ -1,7 +1,6 @@
 import { Button } from "@hoalu/ui/button";
 import { Tabs, TabsList, TabsTab } from "@hoalu/ui/tabs";
 import { cn } from "@hoalu/ui/utils";
-import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, Link, Outlet, useMatches, useParams } from "@tanstack/react-router";
 import { useRef, useState } from "react";
 
@@ -13,19 +12,16 @@ import {
 	ToolbarGroup,
 	ToolbarTitle,
 } from "#app/components/layouts/toolbar.tsx";
+import { useLiveQueryWallets } from "#app/components/wallets/use-wallets.ts";
 import WalletList, { type WalletStatusFilter } from "#app/components/wallets/wallet-list.tsx";
-import { walletsQueryOptions } from "#app/services/query-options.ts";
 
 export const Route = createFileRoute("/_dashboard/$slug/wallets")({
-	loader: async ({ context: { queryClient }, params: { slug } }) => {
-		await queryClient.ensureQueryData(walletsQueryOptions(slug));
-	},
 	component: LayoutComponent,
 });
 
 function LayoutComponent() {
 	const { slug } = useParams({ from: "/_dashboard/$slug" });
-	const { data: wallets } = useSuspenseQuery(walletsQueryOptions(slug));
+	const wallets = useLiveQueryWallets();
 	const matches = useMatches();
 	const editing = matches.some((m) => m.routeId === "/_dashboard/$slug/wallets/$walletId");
 	const creating = matches.some((m) => m.routeId === "/_dashboard/$slug/wallets/new");
@@ -77,7 +73,7 @@ function LayoutComponent() {
 								columns={12}
 								className="grid-cols-1 overflow-hidden max-md:min-h-0 max-md:flex-1 max-md:grid-rows-1 md:h-[calc(100dvh-(--spacing(24)))] md:gap-0"
 							>
-								<SectionItem desktopSpan="col-span-12" tabletSpan={1} mobileOrder={1}>
+								<SectionItem desktopSpan="col-span-12" tabletSpan={4} mobileOrder={1}>
 									<WalletList
 										wallets={wallets}
 										statusFilter={statusFilter}

@@ -22,49 +22,8 @@ export const memberKeys = {
 	"~withWorkspace": (slug: string) => [...workspaceKeys.withSlug(slug), "members"] as const,
 };
 
-export const walletKeys = {
-	all: (slug: string) => walletKeys["~withWorkspace"](slug),
-	withId: (slug: string, id: string) => [...walletKeys.all(slug), "id", id] as const,
-	"~withWorkspace": (slug: string) => [...workspaceKeys.withSlug(slug), "wallets"] as const,
-};
-
-export const categoryKeys = {
-	all: (slug: string) => categoryKeys["~withWorkspace"](slug),
-	withId: (slug: string, id: string) => [...categoryKeys.all(slug), "id", id] as const,
-	"~withWorkspace": (slug: string) => [...workspaceKeys.withSlug(slug), "categories"] as const,
-};
-
-export const expenseKeys = {
-	all: (slug: string) => expenseKeys["~withWorkspace"](slug),
-	withId: (slug: string, id: string) => [...expenseKeys.all(slug), "id", id] as const,
-	"~withWorkspace": (slug: string) => [...workspaceKeys.withSlug(slug), "expenses"] as const,
-};
-
-export const incomeKeys = {
-	all: (slug: string) => incomeKeys["~withWorkspace"](slug),
-	withId: (slug: string, id: string) => [...incomeKeys.all(slug), "id", id] as const,
-	"~withWorkspace": (slug: string) => [...workspaceKeys.withSlug(slug), "incomes"] as const,
-};
-
-export const taskKeys = {
-	all: (slug: string) => taskKeys["~withWorkspace"](slug),
-	withId: (slug: string, id: string) => [...taskKeys.all(slug), "id", id] as const,
-	"~withWorkspace": (slug: string) => [...workspaceKeys.withSlug(slug), "tasks"] as const,
-};
-
 export const fileKeys = {
 	all: (slug: string) => fileKeys["~withWorkspace"](slug),
 	withId: (slug: string, id: string) => [...fileKeys.all(slug), "id", id] as const,
 	"~withWorkspace": (slug: string) => [...workspaceKeys.withSlug(slug), "files"] as const,
-};
-
-export const recurringBillKeys = {
-	all: (slug: string) => recurringBillKeys["~withWorkspace"](slug),
-	"~withWorkspace": (slug: string) => [...workspaceKeys.withSlug(slug), "recurring-bills"] as const,
-};
-
-export const eventKeys = {
-	all: (slug: string) => eventKeys["~withWorkspace"](slug),
-	withId: (slug: string, id: string) => [...eventKeys.all(slug), "id", id] as const,
-	"~withWorkspace": (slug: string) => [...workspaceKeys.withSlug(slug), "events"] as const,
 };

@@ -11,12 +11,11 @@ import {
 import { Kbd, KbdGroup } from "@hoalu/ui/kbd";
 import { Separator } from "@hoalu/ui/separator";
 import { toastManager } from "@hoalu/ui/toast";
-import { useQuery } from "@tanstack/react-query";
 import { useNavigate, useParams } from "@tanstack/react-router";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
+import { useBillingProjection } from "#app/components/upcoming-bills/use-billing-projection.ts";
 import { useFuzzyFilter } from "#app/hooks/use-fuzzy-search.ts";
-import { unifiedBillsQueryOptions } from "#app/services/query-options.ts";
 
 import { useExpenseSearch } from "./use-expense-search.ts";
 import { VirtualizedList } from "./virtualized-list.tsx";
@@ -44,17 +43,21 @@ export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
 	const hasSearchResults = isSearching && filteredExpenses.length > 0;
 	const hasRecentExpenses = !isSearching && recentExpenses.length > 0;
 
-	const { data: unified } = useQuery(unifiedBillsQueryOptions(slug ?? ""));
-	const upcomingBills: UpcomingBillItem[] = (unified?.upcoming ?? []).slice(0, 3).map((b) => ({
-		recurringBillId: b.recurringBillId,
-		date: b.date,
-		title: b.title,
-		amount: b.amount,
-		currency: b.currency,
-		walletName: b.walletName,
-		categoryName: b.categoryName,
-		categoryColor: b.categoryColor as UpcomingBillItem["categoryColor"],
-	}));
+	const { upcoming } = useBillingProjection();
+	const upcomingBills: UpcomingBillItem[] = useMemo(
+		() =>
+			upcoming.slice(0, 3).map((bill) => ({
+				recurringBillId: bill.recurringBillId,
+				date: bill.date,
+				title: bill.title,
+				amount: bill.amount,
+				currency: bill.currency,
+				walletName: bill.walletName,
+				categoryName: bill.categoryName,
+				categoryColor: bill.categoryColor as UpcomingBillItem["categoryColor"],
+			})),
+		[upcoming],
+	);
 	const hasUpcomingBills = !isSearching && upcomingBills.length > 0;
 
 	const onOpenChangeRef = useRef(onOpenChange);
