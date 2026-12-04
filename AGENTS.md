@@ -39,6 +39,7 @@ When debug with browser, please refer to these addresses to access the applicati
 | API client types         | `apps/app/src/lib/api-client.ts`                                | 170 lines                     |
 | Frontend schemas         | `apps/app/src/lib/schema.ts`                                    | 167 lines                     |
 | Dashboard read pipeline  | `apps/app/src/services/dashboard-model.ts`                      | 650 lines                     |
+| Read model (joins + FX)  | `apps/app/src/lib/read-model/index.ts`                          | -                             |
 | Dashboard date filter    | `apps/app/src/components/charts/dashboard-date-filter.tsx`      | -                             |
 | Range calendar primitive | `packages/ui/src/components/calendar-range.tsx`                 | -                             |
 | Date formatting          | `apps/app/src/helpers/format-date.ts`                           | -                             |

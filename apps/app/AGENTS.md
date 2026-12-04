@@ -49,6 +49,7 @@ Hoalu frontend react app.
   - `src/lib/query-key-factory.ts` - Query key factory for all resources
   - `src/lib/queues/` - Background job queues (task, quick-expense, receipt-scan)
   - `src/lib/collections/persistence.ts` - Opens the browser SQLite database that backs collection persistence
+  - `src/lib/read-model/` - The one read model: shared derived views + `deriveTransaction`/`deriveBill`/`deriveEventSpend`
   - `src/lib/offline/executor.ts` - Offline executor per workspace (outbox + mutation functions)
   - `src/lib/offline/mutation-fns.ts` - Row → API payload mapping and `awaitTxId` reconciliation
   - `src/lib/query-persistence.ts` - Persists session + workspace queries so an offline reload can boot
@@ -67,7 +68,7 @@ Hoalu frontend react app.
 - `expense-content.tsx` - Individual list item component
 - `expense-actions.tsx` - Create trigger (navigates to `/transactions/new?type=expense`), delete/duplicate actions
 - `expense-filter-dropdown.tsx` - Filter controls (search, category, wallet, repeat, date)
-- `use-expenses.ts` - Expense live query with FX conversion via `dashboard-model.ts` (exports SyncedExpense type)
+- `use-expenses.ts` - Thin wrapper over `lib/read-model`'s `useExpenses` (exports SyncedExpense type)
 
 **Categories (6 files):**
 
@@ -107,7 +108,7 @@ Hoalu frontend react app.
 **Incomes (2 files):**
 
 - `income-actions.tsx` - Create trigger (navigates to `/transactions/new?type=income`), delete/duplicate actions
-- `use-incomes.ts` - Income live query with FX conversion via `dashboard-model.ts` (exports SyncedIncome type)
+- `use-incomes.ts` - Thin wrapper over `lib/read-model`'s `useIncomes` (exports SyncedIncome type)
 
 **Events (9 files):**
 
@@ -149,8 +150,9 @@ Hoalu frontend react app.
 - `date-range-picker.tsx` - Date range selector component
 - `dashboard-date-filter.tsx` - Quick date filters (today, week, month, year)
 
-The dashboard read pipeline (FX conversion, range bucketing, period stats) lives in the
-deep pure module `src/services/dashboard-model.ts` — charts never assemble their own pipelines.
+The dashboard's own pipeline (range bucketing, period stats) lives in the deep pure module
+`src/services/dashboard-model.ts`; the rows it receives are already decorated and FX-converted by
+`lib/read-model`. Charts never assemble their own pipelines.
 
 **Providers (6 files):**
 
@@ -230,6 +232,27 @@ Offline reload also depends on `lib/query-persistence.ts` (session + workspace q
 
 **Query Key Factory** (`lib/query-key-factory.ts`):
 Only the resources that still read over HTTP have keys: workspaceKeys, memberKeys, fileKeys, authKeys. Every expense, income, category, wallet, event and bill read goes through a collection, so their key factories are gone — do not reintroduce them, and do not add cache invalidation for a collection-backed write.
+
+**Read model** (`lib/read-model/`):
+
+`index.ts` owns the derived views and the hooks; `derive.ts` holds the pure derivations. Every
+screen reads synced rows through this module — a hook never builds its own join, conversion or
+memoised pipeline.
+
+- Views are built once per workspace through `createDerivedViewCache` and shared: expenses,
+  incomes, categories, wallets, events, bills and one workspace-wide FX-rate view. `preloadReadModel`
+  warms the three the boot path needs. When a screen needs rows filtered by an id (an event's
+  expenses, an event's bills), it reads the shared view and filters in memory — never `useLiveQuery`
+  with a new query.
+- One concept per hook (`useExpenses`, `useTransactions`, `useWallets`, `useBills`, `useEvents`,
+  `useEventExpenses`, `useEventBills`, `useCategories`) plus `useReadContext`, which supplies the
+  workspace currency, the browser's local day and the single FX index.
+- Component `use-*.ts` files are thin aliases that keep their historical names
+  (`useLiveQueryExpenses`, …) for their callers.
+- FX has exactly one implementation: `@hoalu/finance/fx` (`buildFxRateIndex`, `convertAmount`,
+  `sumConvertedAmounts`). The rate date is always injected by the read model — a transaction
+  converts on its own day, a bill on its anchor day — never read from the clock inside the
+  conversion. `convertedAmount` is `null` when no rate covers that day; sums treat `null` as 0.
 
 **Collections** (`lib/collections/` - 9 files):
 

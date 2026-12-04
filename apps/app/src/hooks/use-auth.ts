@@ -11,6 +11,7 @@ import { authClient } from "#app/lib/auth-client.ts";
 import { clearAllWorkspaceCollections } from "#app/lib/collections/index.ts";
 import { disposeAllOfflineExecutors } from "#app/lib/offline/executor.ts";
 import { authKeys, workspaceKeys } from "#app/lib/query-key-factory.ts";
+import { clearReadModelViews } from "#app/lib/read-model/index.ts";
 import { sessionOptions } from "#app/services/query-options.ts";
 
 export function useAuth() {
@@ -28,6 +29,7 @@ export function useAuth() {
 
 					await disposeAllOfflineExecutors();
 					await clearAllWorkspaceCollections();
+					clearReadModelViews();
 
 					router.invalidate().finally(() => {
 						draftExpense$.set(makeDraftExpense());

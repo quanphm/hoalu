@@ -12,10 +12,11 @@ import {
 	searchKeywords$,
 	transactionKindFilter$,
 } from "#app/atoms/index.ts";
-import { type SyncedExpense, useLiveQueryExpenses } from "#app/components/expenses/use-expenses.ts";
-import { type SyncedIncome, useLiveQueryIncomes } from "#app/components/incomes/use-incomes.ts";
+import { type SyncedExpense } from "#app/components/expenses/use-expenses.ts";
+import { type SyncedIncome } from "#app/components/incomes/use-incomes.ts";
 import { htmlToText } from "#app/helpers/dom-parser.ts";
 import { useFuzzyFilter } from "#app/hooks/use-fuzzy-search.ts";
+import { useTransactions } from "#app/lib/read-model/index.ts";
 
 import type { RepeatSchema } from "@hoalu/schema/schema";
 
@@ -29,8 +30,7 @@ const getTransactionTextFields = (tx: SyncedTransaction) => [tx.title, htmlToTex
 const getTransactionNumericValue = (tx: SyncedTransaction) => tx.realAmount;
 
 export function useFilteredTransactions(): SyncedTransaction[] {
-	const expenses = useLiveQueryExpenses();
-	const incomes = useLiveQueryIncomes();
+	const { expenses, incomes } = useTransactions();
 	const { date: searchByDate } = transactionRouteApi.useSearch();
 	const range = toFromToDateObject(searchByDate);
 	const searchKeywords = useValue(searchKeywords$);

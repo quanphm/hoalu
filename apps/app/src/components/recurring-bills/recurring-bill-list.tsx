@@ -68,8 +68,8 @@ function BillGroupHeader({
 		for (const bill of items) {
 			if (bill.currency === workspaceCurrency) {
 				sum += bill.amount;
-			} else if (bill.convertedAmount > 0) {
-				sum += bill.convertedAmount;
+			} else if ((bill.convertedAmount ?? 0) > 0) {
+				sum += bill.convertedAmount ?? 0;
 			}
 		}
 		return sum;

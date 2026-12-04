@@ -1,6 +1,3 @@
-import { preloadExpenseView } from "#app/components/expenses/use-expenses.ts";
-import { preloadBillsView } from "#app/components/recurring-bills/use-recurring-bills.ts";
-import { preloadWalletView } from "#app/components/wallets/use-wallets.ts";
 import {
 	categoryCollectionFactory,
 	exchangeRateCollectionFactory,
@@ -14,6 +11,7 @@ import {
 } from "#app/lib/collections/persistence.ts";
 import { getOfflineExecutor } from "#app/lib/offline/executor.ts";
 import { queryClient } from "#app/lib/query-client.ts";
+import { preloadReadModel } from "#app/lib/read-model/index.ts";
 import { getWorkspaceDetailsOptions, listWorkspacesOptions } from "#app/services/query-options.ts";
 
 export type WorkspaceShell = "fresh" | "restored";
@@ -143,9 +141,7 @@ export async function openWorkspace(slug: string): Promise<WorkspaceBootstrap> {
 
 	const collections = await collectionsPromise;
 
-	preloadExpenseView(slug);
-	preloadWalletView(slug);
-	preloadBillsView(slug);
+	preloadReadModel(slug);
 
 	const writes = await resolveWrites(slug);
 
