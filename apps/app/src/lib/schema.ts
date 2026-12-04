@@ -165,3 +165,13 @@ export type EventPatchSchema = InferRequestType<
 	(typeof honoClient.bff.events)[":id"]["$patch"]
 >["json"];
 export type EventSchema = InferResponseType<typeof honoClient.bff.events.$get, 200>["data"][number];
+
+/**
+ * recurring-bills
+ */
+export type RecurringBillPostSchema = InferRequestType<
+	(typeof honoClient.bff)["recurring-bills"]["$post"]
+>["json"];
+export type RecurringBillPatchSchema = InferRequestType<
+	(typeof honoClient.bff)["recurring-bills"][":id"]["$patch"]
+>["json"];

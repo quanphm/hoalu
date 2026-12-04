@@ -1,38 +1,27 @@
 import { toastManager } from "@hoalu/ui/toast";
 import { createFileRoute, Outlet, redirect } from "@tanstack/react-router";
 
-import { preloadExpenseView } from "#app/components/expenses/use-expenses.ts";
 import { WorkspaceActionProvider } from "#app/components/providers/workspace-action-provider.tsx";
-import { preloadBillsView } from "#app/components/recurring-bills/use-recurring-bills.ts";
-import { preloadWalletView } from "#app/components/wallets/use-wallets.ts";
-import {
-	categoryCollectionFactory,
-	exchangeRateCollectionFactory,
-	expenseCollectionFactory,
-	walletCollectionFactory,
-} from "#app/lib/collections/index.ts";
-import { getOfflineExecutor } from "#app/lib/offline/executor.ts";
-import { getWorkspaceDetailsOptions } from "#app/services/query-options.ts";
+import { openWorkspace } from "#app/lib/workspace-bootstrap.ts";
 
 export const Route = createFileRoute("/_dashboard/$slug")({
-	loader: async ({ context: { queryClient }, params: { slug } }) => {
-		const expenseCollection = expenseCollectionFactory(slug);
-		const categoryCollection = categoryCollectionFactory(slug);
-		const walletCollection = walletCollectionFactory(slug);
+	loader: async ({ params: { slug } }) => {
+		const bootstrap = await openWorkspace(slug);
 
-		await Promise.all([
-			queryClient.ensureQueryData(getWorkspaceDetailsOptions(slug)),
-			expenseCollection.preload(),
-			categoryCollection.preload(),
-			walletCollection.preload(),
-			exchangeRateCollectionFactory().preload(),
-		]);
+		if (bootstrap.status === "unusable") {
+			console.error("[workspace] cannot open this workspace:", bootstrap.reason, bootstrap.error);
+			toastManager.add({
+				title: "Could not open this workspace.",
+				description:
+					bootstrap.reason === "unknown-workspace"
+						? "It does not exist, or you are not a member."
+						: "There is no connection and no saved copy on this device.",
+				type: "error",
+			});
+			throw redirect({ to: "/" });
+		}
 
-		preloadExpenseView(slug);
-		preloadWalletView(slug);
-		preloadBillsView(slug);
-
-		await getOfflineExecutor(slug).waitForInit();
+		return bootstrap;
 	},
 	onError: (error) => {
 		console.error("[workspace route] loader failed", error);
@@ -41,7 +30,6 @@ export const Route = createFileRoute("/_dashboard/$slug")({
 			description: error.message,
 			type: "error",
 		});
-		throw redirect({ to: "/" });
 	},
 	component: RouteComponent,
 });

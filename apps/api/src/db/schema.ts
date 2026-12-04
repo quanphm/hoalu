@@ -330,8 +330,8 @@ export const income = pgTable(
 			.notNull()
 			.references(() => wallet.id, { onDelete: "cascade" }),
 		categoryId: uuid("category_id").references(() => category.id, { onDelete: "set null" }),
-		createdAt: timestamp("created_at").defaultNow().notNull(),
-		updatedAt: timestamp("updated_at").defaultNow().notNull(),
+		createdAt: timestamp("created_at", { mode: "string" }).defaultNow().notNull(),
+		updatedAt: timestamp("updated_at", { mode: "string" }).defaultNow().notNull(),
 	},
 	(table) => [
 		index("income_title_idx").using("gin", sql`to_tsvector('simple', ${table.title})`),
@@ -358,8 +358,8 @@ export const event = pgTable(
 			.notNull()
 			.references(() => workspace.id, { onDelete: "cascade" }),
 		creatorId: uuid("creator_id").references(() => user.id, { onDelete: "set null" }),
-		createdAt: timestamp("created_at").defaultNow().notNull(),
-		updatedAt: timestamp("updated_at").defaultNow().notNull(),
+		createdAt: timestamp("created_at", { mode: "string" }).defaultNow().notNull(),
+		updatedAt: timestamp("updated_at", { mode: "string" }).defaultNow().notNull(),
 	},
 	(table) => [
 		index("event_title_idx").using("gin", sql`to_tsvector('simple', ${table.title})`),

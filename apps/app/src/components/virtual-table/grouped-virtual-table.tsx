@@ -1,3 +1,4 @@
+import { useBreakpoints } from "@hoalu/ui/hooks";
 import { cn } from "@hoalu/ui/utils";
 import { type ColumnDef, flexRender, useTable } from "@tanstack/react-table";
 import { defaultRangeExtractor, useVirtualizer } from "@tanstack/react-virtual";
@@ -84,6 +85,9 @@ export interface GroupedVirtualTableProps<TRow, TGroupKey extends string = strin
 	gridTemplate: string;
 	renderRow: (item: TRow, isSelected: boolean) => React.ReactNode;
 	estimateRowSize?: number;
+	// Below `lg` a row renders as a card: the column header is dropped and `gridTemplate` is not applied.
+	renderCardRow?: (item: TRow, isSelected: boolean) => React.ReactNode;
+	estimateCardRowSize?: number;
 
 	// Selection
 	selectedId?: string | null;
@@ -112,6 +116,8 @@ function GroupedVirtualTableInner<TRow, TGroupKey extends string = string>({
 	gridTemplate,
 	renderRow,
 	estimateRowSize = 45,
+	renderCardRow,
+	estimateCardRowSize = 64,
 	selectedId,
 	onSelectItem,
 	label,
@@ -121,6 +127,8 @@ function GroupedVirtualTableInner<TRow, TGroupKey extends string = string>({
 }: GroupedVirtualTableProps<TRow, TGroupKey>) {
 	const parentRef = useRef<HTMLDivElement>(null);
 	const activeStickyIndexRef = useRef(0);
+	const { isDesktop } = useBreakpoints();
+	const showCardRow = !isDesktop && !!renderCardRow;
 
 	const flatItems = useMemo(
 		() => buildFlatItems(items, groupBy, groupOrder),
@@ -154,7 +162,8 @@ function GroupedVirtualTableInner<TRow, TGroupKey extends string = string>({
 		getScrollElement: () => parentRef.current,
 		estimateSize: (index) => {
 			const item = flatItems[index];
-			return item?.type === "group-header" ? estimateGroupHeaderSize : estimateRowSize;
+			if (item?.type === "group-header") return estimateGroupHeaderSize;
+			return showCardRow ? estimateCardRowSize : estimateRowSize;
 		},
 		measureElement: (el) => el.getBoundingClientRect().height,
 		rangeExtractor: useCallback(
@@ -199,7 +208,7 @@ function GroupedVirtualTableInner<TRow, TGroupKey extends string = string>({
 	useScrollRestoration(parentRef, scrollPositionRef);
 
 	if (items.length === 0) {
-		return emptyState;
+		return <div className="flex h-full w-full items-center justify-center">{emptyState}</div>;
 	}
 
 	return (
@@ -209,30 +218,32 @@ function GroupedVirtualTableInner<TRow, TGroupKey extends string = string>({
 			aria-label={label}
 			className="h-full w-full overflow-y-scroll"
 		>
-			<div
-				aria-hidden="true"
-				className={cn("bg-card sticky top-0 z-20 border-b", gridTemplate)}
-				style={{ height: THEAD_HEIGHT }}
-			>
-				{table.getHeaderGroups().map((headerGroup) =>
-					headerGroup.headers.map((header) => {
-						const headerClassName = header.column.columnDef.meta?.headerClassName as
-							| string
-							| undefined;
-						return (
-							<div
-								key={header.id}
-								className={cn(
-									"text-muted-foreground flex items-center px-4 text-xs font-medium capitalize",
-									headerClassName,
-								)}
-							>
-								{flexRender(header.column.columnDef.header, header.getContext())}
-							</div>
-						);
-					}),
-				)}
-			</div>
+			{showCardRow ? null : (
+				<div
+					aria-hidden="true"
+					className={cn("bg-card sticky top-0 z-20 border-b", gridTemplate)}
+					style={{ height: THEAD_HEIGHT }}
+				>
+					{table.getHeaderGroups().map((headerGroup) =>
+						headerGroup.headers.map((header) => {
+							const headerClassName = header.column.columnDef.meta?.headerClassName as
+								| string
+								| undefined;
+							return (
+								<div
+									key={header.id}
+									className={cn(
+										"text-muted-foreground flex items-center px-4 text-xs font-medium capitalize",
+										headerClassName,
+									)}
+								>
+									{flexRender(header.column.columnDef.header, header.getContext())}
+								</div>
+							);
+						}),
+					)}
+				</div>
+			)}
 
 			{/* Virtualizer body */}
 			<div style={{ height: virtualizer.getTotalSize(), position: "relative" }}>
@@ -248,7 +259,12 @@ function GroupedVirtualTableInner<TRow, TGroupKey extends string = string>({
 								ref={virtualizer.measureElement}
 								style={
 									isActiveSticky
-										? { position: "sticky", top: THEAD_HEIGHT, zIndex: 10, width: "100%" }
+										? {
+												position: "sticky",
+												top: showCardRow ? 0 : THEAD_HEIGHT,
+												zIndex: 10,
+												width: "100%",
+											}
 										: {
 												position: "absolute",
 												top: 0,
@@ -280,7 +296,7 @@ function GroupedVirtualTableInner<TRow, TGroupKey extends string = string>({
 							aria-current={isSelected ? "true" : undefined}
 							className={cn(
 								"hover:bg-muted/60 focus-visible:ring-ring cursor-pointer border-b outline-none focus-visible:ring-2 focus-visible:ring-inset",
-								gridTemplate,
+								showCardRow ? "min-h-14" : gridTemplate,
 								isSelected && "ring-ring ring-2 ring-inset",
 							)}
 							style={{
@@ -298,7 +314,9 @@ function GroupedVirtualTableInner<TRow, TGroupKey extends string = string>({
 								}
 							}}
 						>
-							{renderRow(flatItem.item, isSelected)}
+							{showCardRow && renderCardRow
+								? renderCardRow(flatItem.item, isSelected)
+								: renderRow(flatItem.item, isSelected)}
 						</div>
 					);
 				})}

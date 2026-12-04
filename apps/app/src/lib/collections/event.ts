@@ -26,7 +26,9 @@ const EventCollectionSchema = z.object({
 	updated_at: IsoDateSchema,
 });
 
-const factory = createCollectionFactory("event", (slug: string) => {
+export type EventCollectionItem = z.infer<typeof EventCollectionSchema>;
+
+const factory = createCollectionFactory((slug: string) => {
 	const options = electricCollectionOptions({
 		id: `event-${slug}`,
 		getKey: (item) => item.id,

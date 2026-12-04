@@ -1,17 +1,19 @@
 import { Badge } from "@hoalu/ui/badge";
 import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "@hoalu/ui/empty";
 import { cn } from "@hoalu/ui/utils";
+import { useValue } from "@legendapp/state/react";
 import { useNavigate, useParams } from "@tanstack/react-router";
 import { type ColumnDef } from "@tanstack/react-table";
 import { memo, useCallback, type MutableRefObject, type ReactNode } from "react";
 
-import { type CategoryTypeFilter } from "#app/atoms/categories.ts";
+import { type CategoryTypeFilter, categorySearchKeywords$ } from "#app/atoms/categories.ts";
 import {
 	type SyncedCategory,
 	useFilteredCategories,
 } from "#app/components/categories/use-categories.ts";
 import { GroupedVirtualTable } from "#app/components/virtual-table/grouped-virtual-table.tsx";
-import { createCategoryTheme } from "#app/helpers/colors.ts";
+import { MobileListRow } from "#app/components/virtual-table/mobile-list-row.tsx";
+import { createCategoryTheme, createChartColor } from "#app/helpers/colors.ts";
 import { CATEGORY_TYPE_LABELS } from "#app/helpers/constants.ts";
 
 import type { HeaderOnlyTableFeatures } from "#app/lib/table-features.ts";
@@ -23,13 +25,19 @@ const columns: ColumnDef<HeaderOnlyTableFeatures, SyncedCategory>[] = [
 	{ id: "description", header: "Description" },
 ];
 
+function CategoryBadge({ name, color }: Pick<SyncedCategory, "name" | "color">) {
+	return (
+		<Badge className={cn(createCategoryTheme(color), "max-w-full")} title={name}>
+			<span className="min-w-0 truncate">{name}</span>
+		</Badge>
+	);
+}
+
 function CategoryContent(props: SyncedCategory) {
 	return (
 		<>
 			<div className="flex min-w-0 items-center px-4 py-3">
-				<Badge className={cn(createCategoryTheme(props.color))} title={props.name}>
-					<span className="truncate">{props.name}</span>
-				</Badge>
+				<CategoryBadge name={props.name} color={props.color} />
 			</div>
 			<div className="flex min-w-0 items-center px-4 py-3">
 				{props.description ? (
@@ -95,6 +103,7 @@ function CategoryList({
 	scrollRef?: MutableRefObject<number>;
 }) {
 	const categories = useFilteredCategories();
+	const searchKeywords = useValue(categorySearchKeywords$).trim();
 	const navigate = useNavigate();
 	const { slug } = useParams({ from: "/_dashboard/$slug" });
 
@@ -122,6 +131,24 @@ function CategoryList({
 		[],
 	);
 
+	const renderCardRow = useCallback(
+		(item: SyncedCategory, _isSelected: boolean) => (
+			<MobileListRow
+				primary={
+					<span className="flex min-w-0 items-center gap-1.5">
+						<span
+							className={cn("size-2 shrink-0 rounded-full", createChartColor(item.color))}
+							aria-hidden="true"
+						/>
+						<span className="truncate">{item.name}</span>
+					</span>
+				}
+				meta={item.description || "—"}
+			/>
+		),
+		[],
+	);
+
 	return (
 		<GroupedVirtualTable<SyncedCategory, SyncedCategory["type"]>
 			items={categories}
@@ -132,10 +159,24 @@ function CategoryList({
 			columns={columns}
 			gridTemplate={GRID_TEMPLATE}
 			estimateRowSize={45}
+			renderCardRow={renderCardRow}
 			onSelectItem={handleSelect}
 			enableKeyboardNav={false}
 			scrollPositionRef={scrollRef}
-			emptyState={emptyStates[typeFilter]}
+			emptyState={
+				searchKeywords ? (
+					<Empty>
+						<EmptyHeader>
+							<EmptyTitle>No matching categories</EmptyTitle>
+							<EmptyDescription>
+								Nothing matches “{searchKeywords}”. Try another name or clear the search.
+							</EmptyDescription>
+						</EmptyHeader>
+					</Empty>
+				) : (
+					emptyStates[typeFilter]
+				)
+			}
 			label="Categories"
 			renderRow={renderRow}
 		/>

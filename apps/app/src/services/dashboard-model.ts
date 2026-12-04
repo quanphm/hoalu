@@ -1,7 +1,5 @@
-import { zeroDecimalCurrencies } from "@hoalu/countries";
 import { datetime } from "@hoalu/datetime/datetime";
-import { calculateCrossRate, lookupExchangeRate } from "@hoalu/finance/exchange-rate";
-import { monetary } from "@hoalu/finance/monetary";
+import { sumConvertedAmounts } from "@hoalu/finance/fx";
 
 import {
 	calculateComparisonDateRange,
@@ -23,143 +21,15 @@ import type { ChartGroupBy, CustomDateRange, PredefinedDateRange } from "#app/at
 import type { ColorSchema } from "@hoalu/schema/schema";
 
 /**
- * Dashboard model — the single read pipeline between synced collections and charts.
+ * Dashboard model — the single read pipeline between the read model and charts.
  *
  * Owns:
- * - FX conversion (one indexed path; `convertedAmount` is `null` when no rate exists)
  * - range series (one bucketing + zero-fill dispatch, honoring `chartGroupBy$`)
  * - period stats (pure aggregation + comparison)
  *
+ * Rows arrive already converted by `lib/read-model`; FX lives in `@hoalu/finance/fx`.
  * Global observable reads are confined to `use-dashboard-model.ts`; everything here is pure.
  */
-
-// ---------------------------------------------------------------------------
-// FX conversion
-// ---------------------------------------------------------------------------
-
-export interface FxRateRow {
-	from: string;
-	to: string;
-	exchangeRate: number;
-	inverseRate: number;
-	validFrom: string;
-	validTo: string;
-}
-
-type IndexedRate = FxRateRow & { validFromMs: number; validToMs: number };
-
-export interface FxRateIndex {
-	byPair: Map<string, IndexedRate[]>;
-	byTo: Map<string, IndexedRate[]>;
-}
-
-/**
- * Build FX rate indexes once per rates change — O(m), not O(n×m) per transaction.
- * byPair: "FROM|TO" → rates (bidirectional) with pre-parsed date ms.
- * byTo: toCurrency → rates for cross-rate USD→X lookups.
- */
-export function buildFxRateIndex(rates: FxRateRow[]): FxRateIndex {
-	const byPair = new Map<string, IndexedRate[]>();
-	const byTo = new Map<string, IndexedRate[]>();
-
-	for (const rate of rates) {
-		const indexed: IndexedRate = {
-			...rate,
-			validFromMs: new Date(rate.validFrom).getTime(),
-			validToMs: new Date(rate.validTo).getTime(),
-		};
-
-		for (const key of [`${rate.from}|${rate.to}`, `${rate.to}|${rate.from}`]) {
-			const list = byPair.get(key);
-			if (list) list.push(indexed);
-			else byPair.set(key, [indexed]);
-		}
-
-		const toList = byTo.get(rate.to);
-		if (toList) toList.push(indexed);
-		else byTo.set(rate.to, [indexed]);
-	}
-
-	return { byPair, byTo };
-}
-
-const zeroDecimalSet = new Set<string>(zeroDecimalCurrencies);
-
-export interface ConvertibleTransaction {
-	/** amount in minor units (e.g. cents); zero-decimal currencies use major units */
-	amount: number;
-	currency: string;
-	date: string;
-	created_at: string;
-}
-
-export interface ConvertedFields {
-	/** yyyy-MM-dd */
-	date: string;
-	/** major units, source currency */
-	amount: number;
-	/** minor units, source currency */
-	realAmount: number;
-	/** major units, workspace currency — `null` when no FX rate exists */
-	convertedAmount: number | null;
-}
-
-/**
- * The one FX path. Every synced expense/income row flows through here.
- */
-export function convertTransactions<T extends ConvertibleTransaction>(
-	rows: T[],
-	fxIndex: FxRateIndex,
-	targetCurrency: string,
-): (T & ConvertedFields)[] {
-	const { byPair, byTo } = fxIndex;
-
-	return rows.map((row) => {
-		const dateMs = new Date(row.created_at).getTime();
-
-		const exchangeRate = lookupExchangeRate(
-			{
-				findDirect: ([from, to], _date) => {
-					const match = byPair
-						.get(`${from}|${to}`)
-						?.find((r) => r.validFromMs <= dateMs && dateMs <= r.validToMs);
-
-					if (!match) return null;
-
-					return {
-						fromCurrency: match.from,
-						toCurrency: match.to,
-						exchangeRate: match.exchangeRate,
-						inverseRate: match.inverseRate,
-					};
-				},
-				findCrossRate: ([from, to], _date) => {
-					const usdToFrom = byTo
-						.get(from)
-						?.find((r) => r.validFromMs <= dateMs && dateMs <= r.validToMs);
-					const usdToTo = byTo
-						.get(to)
-						?.find((r) => r.validFromMs <= dateMs && dateMs <= r.validToMs);
-
-					return calculateCrossRate({ pair: [from, to], usdToFrom, usdToTo });
-				},
-			},
-			[row.currency, targetCurrency],
-			row.created_at,
-		);
-
-		const factor = zeroDecimalSet.has(row.currency) ? 1 : 100;
-		const convertedAmount = exchangeRate ? (row.amount * exchangeRate.exchangeRate) / factor : null;
-
-		return {
-			...row,
-			date: datetime.format(row.date, "yyyy-MM-dd"),
-			amount: monetary.fromRealAmount(Number(row.amount), row.currency),
-			realAmount: Number(row.amount),
-			convertedAmount,
-		};
-	});
-}
 
 // ---------------------------------------------------------------------------
 // Transactions over a range
@@ -176,15 +46,6 @@ export interface RangeSelection {
 	dateRange: PredefinedDateRange;
 	customRange?: CustomDateRange | null;
 	groupBy?: ChartGroupBy;
-}
-
-/** The one null policy: a missing FX rate contributes 0 to sums. */
-function sumConverted(rows: DashboardRow[]): number {
-	let total = 0;
-	for (const row of rows) {
-		total += row.convertedAmount ?? 0;
-	}
-	return total;
 }
 
 function filterRowsByRange<T extends DashboardRow>(
@@ -338,8 +199,8 @@ function computePeriodStats(
 			})
 		: [];
 
-	const total = sumConverted(inRangeRows);
-	const previousTotal = sumConverted(previousRows);
+	const total = sumConvertedAmounts(inRangeRows);
+	const previousTotal = sumConvertedAmounts(previousRows);
 	const activeDays = new Set(inRangeRows.map((row) => row.date)).size;
 	const previousActiveDays = new Set(previousRows.map((row) => row.date)).size;
 
@@ -452,10 +313,10 @@ function computeCashFlowStats(
 	const previousIncomes = comparisonRange ? allIncomes.filter(inComparison) : [];
 	const previousExpenses = comparisonRange ? allExpenses.filter(inComparison) : [];
 
-	const incomeTotal = sumConverted(inRangeIncomes);
-	const expensesTotal = sumConverted(inRangeExpenses);
-	const previousIncomeTotal = sumConverted(previousIncomes);
-	const previousExpensesTotal = sumConverted(previousExpenses);
+	const incomeTotal = sumConvertedAmounts(inRangeIncomes);
+	const expensesTotal = sumConvertedAmounts(inRangeExpenses);
+	const previousIncomeTotal = sumConvertedAmounts(previousIncomes);
+	const previousExpensesTotal = sumConvertedAmounts(previousExpenses);
 
 	const net = incomeTotal - expensesTotal;
 	const previousNet = previousIncomeTotal - previousExpensesTotal;

@@ -1,18 +1,8 @@
-import { TIME_IN_MILLISECONDS } from "@hoalu/datetime/datetime";
 import { infiniteQueryOptions, queryOptions } from "@tanstack/react-query";
 
 import { apiClient } from "#app/lib/api-client.ts";
 import { authClient, type Session, type SessionData, type User } from "#app/lib/auth-client.ts";
-import {
-	authKeys,
-	categoryKeys,
-	fileKeys,
-	memberKeys,
-	recurringBillKeys,
-	taskKeys,
-	walletKeys,
-	workspaceKeys,
-} from "#app/lib/query-key-factory.ts";
+import { authKeys, fileKeys, memberKeys, workspaceKeys } from "#app/lib/query-key-factory.ts";
 
 /**
  * auth
@@ -103,16 +93,6 @@ export const listWorkspaceSummariesOptions = () => {
 	});
 };
 
-export const getWorkspaceSummaryOptions = (id: string) => {
-	return queryOptions({
-		queryKey: workspaceKeys.summary(id),
-		queryFn: async () => {
-			const res = await apiClient.workspaces.getSummary(id);
-			return res;
-		},
-	});
-};
-
 export const getActiveMemberOptions = (slug: string) => {
 	return queryOptions({
 		queryKey: memberKeys.all(slug),
@@ -137,77 +117,6 @@ export const workspaceLogoOptions = (slug: string, logo: string | null | undefin
 			return data;
 		},
 		retry: 2,
-	});
-};
-
-/**
- * tasks
- */
-
-export const tasksQueryOptions = (slug: string) => {
-	return queryOptions({
-		queryKey: taskKeys.all(slug),
-		queryFn: () => apiClient.tasks.list(slug),
-	});
-};
-
-/**
- * wallets
- */
-
-export const walletsQueryOptions = (slug: string) => {
-	return queryOptions({
-		queryKey: walletKeys.all(slug),
-		queryFn: () => apiClient.wallets.list(slug),
-		select: (data) => {
-			return data.sort((a, b) => b.total - a.total);
-		},
-	});
-};
-
-export const walletWithIdQueryOptions = (slug: string, id: string) => {
-	return queryOptions({
-		queryKey: walletKeys.withId(slug, id),
-		queryFn: () => apiClient.wallets.get(slug, id),
-	});
-};
-
-/**
- * categories
- */
-
-export const categoriesQueryOptions = (slug: string) => {
-	return queryOptions({
-		placeholderData: [],
-		queryKey: categoryKeys.all(slug),
-		queryFn: () => apiClient.categories.list(slug),
-		select: (data) => {
-			return data.sort((a, b) => b.total - a.total);
-		},
-	});
-};
-
-/**
- * recurring bills - all active
- */
-
-export const recurringBillsQueryOptions = (slug: string) => {
-	return queryOptions({
-		queryKey: recurringBillKeys.all(slug),
-		queryFn: () => apiClient.recurringBills.list(slug),
-	});
-};
-
-/**
- * recurring bills - unified (overdue + today + upcoming)
- */
-
-export const unifiedBillsQueryOptions = (slug: string) => {
-	return queryOptions({
-		queryKey: [...workspaceKeys.withSlug(slug), "unified-bills"],
-		queryFn: () => apiClient.recurringBills.getUnified(slug),
-		staleTime: TIME_IN_MILLISECONDS.MINUTE,
-		placeholderData: { overdue: [], today: [], upcoming: [], anomalies: [], unsupported: [] },
 	});
 };
 

@@ -1,4 +1,5 @@
 import { datetime } from "@hoalu/datetime/datetime";
+import { sumConvertedAmounts } from "@hoalu/finance/fx";
 import { CaretDownIcon, CaretUpIcon, RepeatIcon, TrashIcon } from "@hoalu/icons/phosphor";
 import { Badge } from "@hoalu/ui/badge";
 import { Button } from "@hoalu/ui/button";
@@ -95,9 +96,10 @@ function EventReadouts({ event }: { event: SyncedEvent }) {
 	} = useWorkspace();
 
 	const budgetCurrency = event.budget_currency || workspaceCurrency;
-	const remaining = event.realBudget != null ? event.realBudget - event.totalSpent : null;
-	const progress =
-		event.realBudget && event.realBudget > 0 ? (event.totalSpent / event.realBudget) * 100 : 0;
+	/** The list's row total and the list page's Spent column are the same sum. */
+	const spent = sumConvertedAmounts(expenses);
+	const remaining = event.realBudget != null ? event.realBudget - spent : null;
+	const progress = event.realBudget && event.realBudget > 0 ? (spent / event.realBudget) * 100 : 0;
 	const clampedProgress = Math.min(progress, 100);
 
 	return (
@@ -107,11 +109,7 @@ function EventReadouts({ event }: { event: SyncedEvent }) {
 					<CardHeader>
 						<CardDescription className="text-xs uppercase">Spent</CardDescription>
 						<CardTitle className="text-xl">
-							<CurrencyValue
-								value={event.totalSpent}
-								currency={budgetCurrency}
-								className="text-xl"
-							/>
+							<CurrencyValue value={spent} currency={budgetCurrency} className="text-xl" />
 						</CardTitle>
 					</CardHeader>
 				</Card>
@@ -151,11 +149,7 @@ function EventReadouts({ event }: { event: SyncedEvent }) {
 					<ProgressTrack className="h-2 flex-1">
 						<ProgressIndicator
 							className={cn(
-								progress >= 100
-									? "bg-destructive"
-									: progress >= 80
-										? "bg-orange-400 dark:bg-orange-500"
-										: "bg-emerald-500 dark:bg-emerald-400",
+								progress >= 100 ? "bg-destructive" : progress >= 80 ? "bg-warning" : "bg-success",
 							)}
 						/>
 					</ProgressTrack>
@@ -165,7 +159,7 @@ function EventReadouts({ event }: { event: SyncedEvent }) {
 							progress >= 100
 								? "text-destructive"
 								: progress >= 80
-									? "text-orange-500 dark:text-orange-400"
+									? "text-warning"
 									: "text-muted-foreground",
 						)}
 					>

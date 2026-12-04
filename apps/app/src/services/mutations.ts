@@ -19,16 +19,7 @@ import {
 } from "#app/lib/collections/index.ts";
 import { MUTATION_FNS } from "#app/lib/offline/mutation-fns.ts";
 import { useCurrentUserId, useLocalMutation } from "#app/lib/offline/use-local-mutation.ts";
-import {
-	categoryKeys,
-	eventKeys,
-	expenseKeys,
-	fileKeys,
-	incomeKeys,
-	recurringBillKeys,
-	walletKeys,
-	workspaceKeys,
-} from "#app/lib/query-key-factory.ts";
+import { fileKeys, workspaceKeys } from "#app/lib/query-key-factory.ts";
 import { playConfirmSound, playDropSound } from "#app/lib/sound-effects.ts";
 
 import type { SyncedExpense } from "#app/components/expenses/use-expenses.ts";
@@ -42,6 +33,8 @@ import type {
 	ExpensePostSchema,
 	IncomePatchSchema,
 	IncomePostSchema,
+	RecurringBillPatchSchema,
+	RecurringBillPostSchema,
 	WalletPatchSchema,
 	WalletPostSchema,
 	WorkspaceFormSchema,
@@ -492,8 +485,8 @@ export function useCreateRecurringBill() {
 	const workspace = useWorkspace();
 
 	return useLocalMutation<
-		{ payload: Record<string, unknown> },
-		{ payload: Record<string, unknown>; id: string; publicId: string }
+		{ payload: RecurringBillPostSchema },
+		{ payload: RecurringBillPostSchema; id: string; publicId: string }
 	>({
 		mutationFnName: MUTATION_FNS.recurringBill,
 		prepare: ({ payload }) => ({
@@ -509,7 +502,7 @@ export function useCreateRecurringBill() {
 				public_id: publicId,
 				title: typeof payload.title === "string" ? payload.title : "",
 				description: typeof payload.description === "string" ? payload.description : null,
-				amount: Number(payload.amount ?? 0),
+				amount: payload.amount,
 				currency: typeof payload.currency === "string" ? payload.currency : "USD",
 				repeat,
 				anchor_date:
@@ -596,8 +589,8 @@ export function useEditRecurringBill() {
 	const collection = recurringBillCollectionFactory(slug);
 
 	return useLocalMutation<
-		{ id: string; payload: Record<string, unknown> },
-		{ id: string; payload: Record<string, unknown> }
+		{ id: string; payload: RecurringBillPatchSchema },
+		{ id: string; payload: RecurringBillPatchSchema }
 	>({
 		mutationFnName: MUTATION_FNS.recurringBill,
 		prepare: ({ id, payload }) => ({ id, payload }),
@@ -611,7 +604,6 @@ export function useEditRecurringBill() {
 					draft.repeat = toRepeat(payload.repeat, draft.repeat);
 				if (typeof payload.dueDay === "number") draft.due_day = payload.dueDay;
 				if (typeof payload.dueMonth === "number") draft.due_month = payload.dueMonth;
-				if (typeof payload.anchorDate === "string") draft.anchor_date = payload.anchorDate;
 				if (typeof payload.walletId === "string") draft.wallet_id = payload.walletId;
 				if (payload.categoryId !== undefined)
 					draft.category_id = typeof payload.categoryId === "string" ? payload.categoryId : null;
@@ -882,6 +874,7 @@ export function useCreateWallet() {
 					type: payload.type,
 					is_active: payload.isActive ?? true,
 					owner_id: ownerId,
+					created_at: new Date().toISOString(),
 				});
 			},
 			success: { title: "Wallet created.", sound: playConfirmSound },

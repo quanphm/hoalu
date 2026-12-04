@@ -55,7 +55,7 @@ function LayoutComponent() {
 							columns={12}
 							className="grid-cols-1 overflow-hidden max-md:min-h-0 max-md:flex-1 max-md:grid-rows-1 md:h-[calc(100dvh-49px)] md:gap-0"
 						>
-							<SectionItem desktopSpan="col-span-12" tabletSpan={1} mobileOrder={1}>
+							<SectionItem desktopSpan="col-span-12" tabletSpan={4} mobileOrder={1}>
 								<EventList scrollRef={listScrollRef} />
 							</SectionItem>
 						</SectionContent>

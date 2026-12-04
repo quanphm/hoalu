@@ -70,13 +70,13 @@ function LayoutComponent() {
 											onValueChange={(value) => setTypeFilter(value as CategoryTypeFilter)}
 										>
 											<TabsList aria-label="Filter categories by type">
-												<TabsTab value="all" className="h-6!">
+												<TabsTab value="all" className="sm:h-6">
 													All
 												</TabsTab>
-												<TabsTab value="expense" className="h-6!">
+												<TabsTab value="expense" className="sm:h-6">
 													Expenses
 												</TabsTab>
-												<TabsTab value="income" className="h-6!">
+												<TabsTab value="income" className="sm:h-6">
 													Incomes
 												</TabsTab>
 											</TabsList>
@@ -90,7 +90,7 @@ function LayoutComponent() {
 								columns={12}
 								className="grid-cols-1 overflow-hidden max-md:min-h-0 max-md:flex-1 max-md:grid-rows-1 md:h-[calc(100dvh-(--spacing(24)))] md:gap-0"
 							>
-								<SectionItem desktopSpan="col-span-12" tabletSpan={1} mobileOrder={1}>
+								<SectionItem desktopSpan="col-span-12" tabletSpan={4} mobileOrder={1}>
 									<CategoryList typeFilter={typeFilter} scrollRef={listScrollRef} />
 								</SectionItem>
 							</SectionContent>

@@ -1,14 +1,13 @@
 import { CaretDownIcon, CaretUpIcon, TrashIcon } from "@hoalu/icons/phosphor";
 import { Button } from "@hoalu/ui/button";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@hoalu/ui/tooltip";
-import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, useNavigate, useParams } from "@tanstack/react-router";
 import { useCallback, useEffectEvent, useRef } from "react";
 import { useHotkeys } from "react-hotkeys-hook";
 
 import { deleteWalletDialog } from "#app/atoms/index.ts";
+import { useLiveQueryWallets } from "#app/components/wallets/use-wallets.ts";
 import { WalletEditForm } from "#app/components/wallets/wallet-edit.tsx";
-import { walletsQueryOptions } from "#app/services/query-options.ts";
 
 import type { WalletSchema } from "#app/lib/schema.ts";
 
@@ -20,7 +19,7 @@ function RouteComponent() {
 	const { walletId } = Route.useParams();
 	const { slug } = useParams({ from: "/_dashboard/$slug" });
 	const navigate = useNavigate();
-	const { data: wallets } = useSuspenseQuery(walletsQueryOptions(slug));
+	const wallets = useLiveQueryWallets();
 
 	const currentIndex = wallets.findIndex((wallet) => wallet.id === walletId);
 	const current = currentIndex >= 0 ? wallets[currentIndex] : undefined;

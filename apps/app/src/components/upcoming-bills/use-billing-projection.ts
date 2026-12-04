@@ -1,16 +1,8 @@
-import { datetime } from "@hoalu/datetime/datetime";
 import { projectBills } from "@hoalu/finance/billing";
-import { monetary } from "@hoalu/finance/monetary";
-import { eq, useLiveQuery } from "@tanstack/react-db";
 import { useMemo } from "react";
 
-import { useWorkspace } from "#app/hooks/use-workspace.ts";
-import {
-	categoryCollectionFactory,
-	expenseCollectionFactory,
-	recurringBillCollectionFactory,
-	walletCollectionFactory,
-} from "#app/lib/collections/index.ts";
+import { localToday } from "#app/lib/read-model/derive.ts";
+import { useBillPayments, useBills } from "#app/lib/read-model/index.ts";
 
 import type { BillDefinition, BillingAnomaly, Payment } from "@hoalu/finance/billing";
 import type { RepeatSchema } from "@hoalu/schema/schema";
@@ -54,48 +46,19 @@ export interface BillingProjection {
 	unsupported: string[];
 }
 
-/** The browser's local calendar date — the user's "today", unlike the server's UTC one. */
-function localToday(): string {
-	return datetime.format(new Date(), "yyyy-MM-dd");
-}
-
 /**
  * Project bills from data already synced into the browser.
  *
- * Runs off the same Electric collections the rest of the app reads, so the
- * dashboard agrees with the bills page, works offline, and needs no round trip.
+ * Runs off the same read model the rest of the app reads, so the dashboard
+ * agrees with the bills page, works offline, and needs no round trip.
  */
 export function useBillingProjection(): BillingProjection {
-	const workspace = useWorkspace();
-
-	const { data: bills } = useLiveQuery({
-		query: (q) =>
-			q
-				.from({ bill: recurringBillCollectionFactory(workspace.slug) })
-				.innerJoin({ wallet: walletCollectionFactory(workspace.slug) }, ({ bill, wallet }) =>
-					eq(bill.wallet_id, wallet.id),
-				)
-				.leftJoin({ category: categoryCollectionFactory(workspace.slug) }, ({ bill, category }) =>
-					eq(bill.category_id, category.id),
-				)
-				.select(({ bill, wallet, category }) => ({
-					...bill,
-					wallet_name: wallet.name,
-					category_name: category?.name ?? null,
-					category_color: category?.color ?? null,
-				})),
-	});
-
-	const { data: expenses } = useLiveQuery({
-		query: (q) => q.from({ expense: expenseCollectionFactory(workspace.slug) }),
-	});
-
+	const bills = useBills({ activeOnly: true });
+	const payments = useBillPayments();
 	const today = localToday();
 
 	return useMemo(() => {
-		const activeBills = (bills ?? []).filter((bill) => bill.is_active);
-
-		const definitions: BillDefinition[] = activeBills.map((bill) => ({
+		const definitions: BillDefinition[] = bills.map((bill) => ({
 			id: bill.id,
 			repeat: bill.repeat,
 			anchorDate: bill.anchor_date,
@@ -105,19 +68,15 @@ export function useBillingProjection(): BillingProjection {
 			startsOn: bill.created_at.slice(0, 10),
 		}));
 
-		const payments: Payment[] = (expenses ?? [])
-			.filter((expense) => expense.recurring_bill_id !== null)
-			.map((expense) => ({
-				billId: expense.recurring_bill_id as string,
-				expenseId: expense.id,
-				// The stored instant is UTC; render it in the user's timezone so a
-				// payment made late in the day lands on the day the user meant.
-				date: datetime.format(new Date(expense.date), "yyyy-MM-dd"),
-			}));
+		const projectPayments: Payment[] = payments.flatMap((expense) =>
+			expense.recurring_bill_id === null
+				? []
+				: [{ billId: expense.recurring_bill_id, expenseId: expense.id, date: expense.date }],
+		);
 
-		const projection = projectBills({ bills: definitions, payments, today });
+		const projection = projectBills({ bills: definitions, payments: projectPayments, today });
 
-		const billsById = new Map(activeBills.map((bill) => [bill.id, bill]));
+		const billsById = new Map(bills.map((bill) => [bill.id, bill]));
 		const decorate = (occurrence: {
 			billId: string;
 			period: string;
@@ -132,10 +91,7 @@ export function useBillingProjection(): BillingProjection {
 				period: occurrence.period,
 				daysUntil: occurrence.daysUntil,
 				title: bill.title,
-				// `amount` arrives from Electric as a numeric string; VND and other
-				// zero-decimal currencies pass through `fromRealAmount` unchanged, so
-				// coerce before handing it on as a number.
-				amount: monetary.fromRealAmount(Number(bill.amount), bill.currency),
+				amount: bill.amount,
 				currency: bill.currency,
 				repeat: bill.repeat,
 				walletId: bill.wallet_id,
@@ -171,5 +127,5 @@ export function useBillingProjection(): BillingProjection {
 			anomalies: projection.anomalies,
 			unsupported: projection.unsupported,
 		};
-	}, [bills, expenses, today]);
+	}, [bills, payments, today]);
 }

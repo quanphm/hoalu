@@ -42,13 +42,14 @@ Hoalu frontend react app.
 - **Build**: `vite build` / `vite` (dev)
 - **Main Entry**: `src/main.tsx`
 - **Key Files**:
-  - `src/lib/api-client.ts` - Hono RPC client (634 lines)
+  - `src/lib/api-client.ts` - hand-written wrapper over the Hono RPC client (170 lines; files, quick-entry parse, workspace summaries)
   - `src/lib/schema.ts` - Frontend type definitions & Zod schemas (167 lines)
   - `src/lib/auth-client.ts` - Better Auth client setup (workspaceClient plugin)
   - `src/lib/query-client.ts` - TanStack Query client setup
   - `src/lib/query-key-factory.ts` - Query key factory for all resources
   - `src/lib/queues/` - Background job queues (task, quick-expense, receipt-scan)
   - `src/lib/collections/persistence.ts` - Opens the browser SQLite database that backs collection persistence
+  - `src/lib/read-model/` - The one read model: shared derived views + `deriveTransaction`/`deriveBill`/`deriveEventSpend`
   - `src/lib/offline/executor.ts` - Offline executor per workspace (outbox + mutation functions)
   - `src/lib/offline/mutation-fns.ts` - Row → API payload mapping and `awaitTxId` reconciliation
   - `src/lib/query-persistence.ts` - Persists session + workspace queries so an offline reload can boot
@@ -67,7 +68,7 @@ Hoalu frontend react app.
 - `expense-content.tsx` - Individual list item component
 - `expense-actions.tsx` - Create trigger (navigates to `/transactions/new?type=expense`), delete/duplicate actions
 - `expense-filter-dropdown.tsx` - Filter controls (search, category, wallet, repeat, date)
-- `use-expenses.ts` - Expense live query with FX conversion via `dashboard-model.ts` (exports SyncedExpense type)
+- `use-expenses.ts` - Thin wrapper over `lib/read-model`'s `useExpenses` (exports SyncedExpense type)
 
 **Categories (6 files):**
 
@@ -107,7 +108,7 @@ Hoalu frontend react app.
 **Incomes (2 files):**
 
 - `income-actions.tsx` - Create trigger (navigates to `/transactions/new?type=income`), delete/duplicate actions
-- `use-incomes.ts` - Income live query with FX conversion via `dashboard-model.ts` (exports SyncedIncome type)
+- `use-incomes.ts` - Thin wrapper over `lib/read-model`'s `useIncomes` (exports SyncedIncome type)
 
 **Events (9 files):**
 
@@ -149,8 +150,9 @@ Hoalu frontend react app.
 - `date-range-picker.tsx` - Date range selector component
 - `dashboard-date-filter.tsx` - Quick date filters (today, week, month, year)
 
-The dashboard read pipeline (FX conversion, range bucketing, period stats) lives in the
-deep pure module `src/services/dashboard-model.ts` — charts never assemble their own pipelines.
+The dashboard's own pipeline (range bucketing, period stats) lives in the deep pure module
+`src/services/dashboard-model.ts`; the rows it receives are already decorated and FX-converted by
+`lib/read-model`. Charts never assemble their own pipelines.
 
 **Providers (6 files):**
 
@@ -211,16 +213,46 @@ Reads sync through Electric into TanStack DB collections persisted in browser SQ
 
 1. `useLocalMutation` (`lib/offline/use-local-mutation.ts`) wraps `executor.createOfflineAction`. `prepare` adds client-generated ids, `onMutate` applies `collection.insert/update/delete` **synchronously**, `mutationFns` does the network call.
 2. `lib/offline/mutation-fns.ts` maps a collection row (snake_case) to the API payload (camelCase), calls `honoClient.bff.*`, then awaits `awaitTxId`. It enters permanent failures as `NonRetriableError` (rollback) and everything else as `HttpError` (retry).
-3. The executor is created per workspace in `lib/offline/executor.ts` and started from the `/_dashboard/$slug` loader — that loader call is what restores pending optimistic rows after a reload, so do not remove it.
+3. The executor is created per workspace in `lib/offline/executor.ts` and started by `openWorkspace` (`lib/workspace-bootstrap.ts`) from the `/_dashboard/$slug` loader — that call is what restores pending optimistic rows after a reload, so do not remove it.
 
 Collections must stay handler-free (`onInsert`/`onUpdate`/`onDelete`): the executor supplies its own mutation function, so a handler would either never run or run twice. Adding a write means adding a named mutation function, not a handler.
 
-Offline reload also depends on `lib/query-persistence.ts` (session + workspace queries) and `lib/collections/persistence.ts` (SQLite opened before the router mounts).
+Offline reload also depends on `lib/query-persistence.ts` (session + workspace queries) and `lib/collections/persistence.ts` (SQLite opened before any collection factory runs).
+
+### Workspace boot
+
+`lib/workspace-bootstrap.ts` is the only way into a workspace. `openWorkspace(slug)` opens SQLite before a collection can be built, runs the shell query, the four collection preloads and the three derived-view warmers, starts the executor, and returns one result the route renders from. No call site re-derives "can I show this workspace" from separate flags.
+
+- `status: "unusable"` is the only case that redirects: no saved workspace details and no network. The loader toasts once and returns to the picker. Every other outcome renders the workspace — an offline reload with restored data is not a failure, so it must not toast or redirect.
+- `shell` is `fresh` when the details were fetched this boot and `restored` when they came from the restored query cache. `collections` is `fresh` when the boot reached the server with no sync error, `restored` when the rows on screen are saved rows (offline, or a sync error with rows present), `unavailable` when there are none. `writes` is `durable` only when the offline outbox started on real storage, and `persistence` reports whether browser SQLite opened.
+- The route shows a status strip for `collections: "restored" | "unavailable"`, `writes: "volatile"` and `persistence: "unavailable"`. A healthy boot renders nothing extra, and a degraded-but-usable one stays quiet in the toast layer.
+- `main.tsx` starts `initPersistence()` without awaiting it so the first screen is not blocked; `openWorkspace` awaits that same promise. That ordering, not `main.tsx`, is what keeps the SQLite open off the navigation and ahead of every collection factory.
 
 ### Data Layer
 
 **Query Key Factory** (`lib/query-key-factory.ts`):
-Uses structured query keys for all resources: workspaceKeys, expenseKeys, incomeKeys, categoryKeys, walletKeys, eventKeys, recurringBillKeys, taskKeys, fileKeys, memberKeys, authKeys
+Only the resources that still read over HTTP have keys: workspaceKeys, memberKeys, fileKeys, authKeys. Every expense, income, category, wallet, event and bill read goes through a collection, so their key factories are gone — do not reintroduce them, and do not add cache invalidation for a collection-backed write.
+
+**Read model** (`lib/read-model/`):
+
+`index.ts` owns the derived views and the hooks; `derive.ts` holds the pure derivations. Every
+screen reads synced rows through this module — a hook never builds its own join, conversion or
+memoised pipeline.
+
+- Views are built once per workspace through `createDerivedViewCache` and shared: expenses,
+  incomes, categories, wallets, events, bills and one workspace-wide FX-rate view. `preloadReadModel`
+  warms the three the boot path needs. When a screen needs rows filtered by an id (an event's
+  expenses, an event's bills), it reads the shared view and filters in memory — never `useLiveQuery`
+  with a new query.
+- One concept per hook (`useExpenses`, `useTransactions`, `useWallets`, `useBills`, `useEvents`,
+  `useEventExpenses`, `useEventBills`, `useCategories`) plus `useReadContext`, which supplies the
+  workspace currency, the browser's local day and the single FX index.
+- Component `use-*.ts` files are thin aliases that keep their historical names
+  (`useLiveQueryExpenses`, …) for their callers.
+- FX has exactly one implementation: `@hoalu/finance/fx` (`buildFxRateIndex`, `convertAmount`,
+  `sumConvertedAmounts`). The rate date is always injected by the read model — a transaction
+  converts on its own day, a bill on its anchor day — never read from the clock inside the
+  conversion. `convertedAmount` is `null` when no rate covers that day; sums treat `null` as 0.
 
 **Collections** (`lib/collections/` - 9 files):
 

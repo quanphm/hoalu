@@ -1,29 +1,12 @@
 import { useValue } from "@legendapp/state/react";
-import { useLiveQuery } from "@tanstack/react-db";
 import { useDeferredValue, useMemo } from "react";
 
 import { categorySearchKeywords$, categoryTypeFilter$ } from "#app/atoms/categories.ts";
 import { useFuzzyFilter } from "#app/hooks/use-fuzzy-search.ts";
-import { useWorkspace } from "#app/hooks/use-workspace.ts";
-import { categoryCollectionFactory } from "#app/lib/collections/index.ts";
+import { useCategories } from "#app/lib/read-model/index.ts";
 
 export function useLiveQueryCategories() {
-	const workspace = useWorkspace();
-	const categoryCollection = categoryCollectionFactory(workspace.slug);
-
-	const { data } = useLiveQuery({
-		query: (q) => {
-			return q.from({ category: categoryCollection }).select(({ category }) => ({
-				id: category.id,
-				name: category.name,
-				description: category.description,
-				color: category.color,
-				type: category.type,
-			}));
-		},
-	});
-
-	return data;
+	return useCategories();
 }
 
 type SyncedCategories = ReturnType<typeof useLiveQueryCategories>;

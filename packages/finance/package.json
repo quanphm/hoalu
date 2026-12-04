@@ -11,6 +11,7 @@
 	"exports": {
 		"./billing": "./src/billing.ts",
 		"./exchange-rate": "./src/exchange-rate.ts",
+		"./fx": "./src/fx.ts",
 		"./monetary": "./src/monetary.ts",
 		"./occurrence-schedule": "./src/occurrence-schedule.ts"
 	},

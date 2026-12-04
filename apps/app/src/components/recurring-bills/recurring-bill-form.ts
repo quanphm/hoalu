@@ -1,3 +1,4 @@
+import { RepeatSchema, type RepeatSchema as Repeat } from "@hoalu/schema/schema";
 import * as z from "zod";
 
 import { AVAILABLE_REPEAT_OPTIONS } from "#app/helpers/constants.ts";
@@ -16,13 +17,13 @@ export const BillFormSchema = z.object({
 	walletId: z.string().min(1),
 	categoryId: z.string().optional(),
 	eventId: z.string().optional(),
-	repeat: z.string().min(1),
+	repeat: RepeatSchema,
 });
 
 export type BillFormSchema = z.infer<typeof BillFormSchema>;
 
 /** A bill recurs, so the entry form's one-time and custom cadences have no place here. */
-export const CADENCE_OPTIONS: { label: string; value: string }[] = AVAILABLE_REPEAT_OPTIONS.filter(
+export const CADENCE_OPTIONS: { label: string; value: Repeat }[] = AVAILABLE_REPEAT_OPTIONS.filter(
 	(option) => option.value !== "one-time" && option.value !== "custom",
 ).map((option) => ({ label: option.label, value: option.value }));
 

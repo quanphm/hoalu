@@ -1,59 +1,7 @@
-import { eq, useLiveQuery } from "@tanstack/react-db";
-import { useMemo } from "react";
-
-import { useFxRateData } from "#app/hooks/use-fx-rate-data.ts";
-import { useWorkspace } from "#app/hooks/use-workspace.ts";
-import {
-	categoryCollectionFactory,
-	incomeCollectionFactory,
-	walletCollectionFactory,
-} from "#app/lib/collections/index.ts";
-import { buildFxRateIndex, convertTransactions } from "#app/services/dashboard-model.ts";
+import { useIncomes } from "#app/lib/read-model/index.ts";
 
 export function useLiveQueryIncomes() {
-	const workspace = useWorkspace();
-	const incomeCollection = incomeCollectionFactory(workspace.slug);
-	const categoryCollection = categoryCollectionFactory(workspace.slug);
-	const walletCollection = walletCollectionFactory(workspace.slug);
-
-	const { data: incomesData } = useLiveQuery({
-		query: (q) => {
-			return q
-				.from({ income: incomeCollection })
-				.innerJoin({ wallet: walletCollection }, ({ income, wallet }) =>
-					eq(income.wallet_id, wallet.id),
-				)
-				.leftJoin({ category: categoryCollection }, ({ income, category }) =>
-					eq(income.category_id, category.id),
-				)
-				.orderBy(({ income }) => income.date, "desc")
-				.orderBy(({ income }) => income.amount, "desc")
-				.select(({ income, wallet, category }) => ({
-					...income,
-					category: {
-						id: category?.id,
-						name: category?.name,
-						color: category?.color,
-					},
-					wallet: {
-						id: wallet.id,
-						name: wallet.name,
-						type: wallet.type,
-					},
-				}));
-		},
-	});
-
-	const fxRateData = useFxRateData();
-
-	const fxRateIndex = useMemo(() => buildFxRateIndex(fxRateData ?? []), [fxRateData]);
-
-	const transformedIncomes = useMemo(() => {
-		if (!incomesData) return [];
-		return convertTransactions(incomesData, fxRateIndex, workspace.metadata.currency);
-	}, [incomesData, fxRateIndex, workspace.metadata.currency]);
-
-	return transformedIncomes;
+	return useIncomes();
 }
 
 export type SyncedIncomes = ReturnType<typeof useLiveQueryIncomes>;
