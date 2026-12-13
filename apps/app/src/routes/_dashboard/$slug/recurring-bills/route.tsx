@@ -1,6 +1,6 @@
-import { Button } from "@hoalu/ui/button";
 import { Tabs, TabsList, TabsTab } from "@hoalu/ui/tabs";
 import { cn } from "@hoalu/ui/utils";
+import { Button } from "@hoalu/walter/button";
 import { createFileRoute, Link, Outlet, useMatches } from "@tanstack/react-router";
 import { useRef, useState } from "react";
 

@@ -1,5 +1,4 @@
 import { FileTextIcon, CaretRightIcon, CaretLeftIcon } from "@hoalu/icons/phosphor";
-import { Button } from "@hoalu/ui/button";
 import {
 	DialogDescription,
 	DialogFooter,
@@ -12,6 +11,7 @@ import {
 import { Input } from "@hoalu/ui/input";
 import { Label } from "@hoalu/ui/label";
 import { SelectNative } from "@hoalu/ui/select-native";
+import { Button } from "@hoalu/walter/button";
 import { useValue } from "@legendapp/state/react";
 import { useNavigate } from "@tanstack/react-router";
 import { EditorContent, useEditor, useEditorState } from "@tiptap/react";

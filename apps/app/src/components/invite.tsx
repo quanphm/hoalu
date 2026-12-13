@@ -1,5 +1,4 @@
 import { PlusIcon } from "@hoalu/icons/phosphor";
-import { Button } from "@hoalu/ui/button";
 import {
 	Dialog,
 	DialogContent,
@@ -10,6 +9,7 @@ import {
 } from "@hoalu/ui/dialog";
 import { Field, FieldGroup } from "@hoalu/ui/field";
 import { toastManager } from "@hoalu/ui/toast";
+import { Button } from "@hoalu/walter/button";
 import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 

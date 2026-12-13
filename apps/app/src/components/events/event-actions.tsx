@@ -1,5 +1,4 @@
 import { datetime, toLocalISOString } from "@hoalu/datetime/datetime";
-import { Button } from "@hoalu/ui/button";
 import {
 	DialogClose,
 	DialogFooter,
@@ -9,6 +8,7 @@ import {
 	DialogTitle,
 } from "@hoalu/ui/dialog";
 import { Field, FieldGroup } from "@hoalu/ui/field";
+import { Button } from "@hoalu/walter/button";
 import { useValue } from "@legendapp/state/react";
 import { useNavigate, useParams } from "@tanstack/react-router";
 

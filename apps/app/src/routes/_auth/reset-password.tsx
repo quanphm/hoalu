@@ -1,6 +1,6 @@
 import { ArrowLeftIcon } from "@hoalu/icons/phosphor";
-import { Button } from "@hoalu/ui/button";
 import { toastManager } from "@hoalu/ui/toast";
+import { Button } from "@hoalu/walter/button";
 import { createFileRoute, type ErrorComponentProps, Link } from "@tanstack/react-router";
 import * as z from "zod";
 

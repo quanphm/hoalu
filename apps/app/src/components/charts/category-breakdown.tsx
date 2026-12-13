@@ -1,4 +1,3 @@
-import { Button } from "@hoalu/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@hoalu/ui/card";
 import {
 	type ChartConfig,
@@ -8,6 +7,7 @@ import {
 } from "@hoalu/ui/chart";
 import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "@hoalu/ui/empty";
 import { cn } from "@hoalu/ui/utils";
+import { Button } from "@hoalu/walter/button";
 import { getRouteApi } from "@tanstack/react-router";
 import { useState } from "react";
 import { Pie, PieChart } from "recharts";

@@ -1,5 +1,4 @@
 import { TrendDownIcon, TrendUpIcon, type Icon } from "@hoalu/icons/phosphor";
-import { Button } from "@hoalu/ui/button";
 import {
 	Popover,
 	PopoverContent,
@@ -8,6 +7,7 @@ import {
 	PopoverTrigger,
 } from "@hoalu/ui/popover";
 import { cn } from "@hoalu/ui/utils";
+import { Button } from "@hoalu/walter/button";
 import { useValue } from "@legendapp/state/react";
 
 import { amountViewMode$, type AmountViewMode } from "#app/atoms/amount-view.ts";

@@ -2,11 +2,11 @@ import { datetime } from "@hoalu/datetime/datetime";
 import { sumConvertedAmounts } from "@hoalu/finance/fx";
 import { CaretDownIcon, CaretUpIcon, RepeatIcon, TrashIcon } from "@hoalu/icons/phosphor";
 import { Badge } from "@hoalu/ui/badge";
-import { Button } from "@hoalu/ui/button";
 import { Card, CardDescription, CardHeader, CardTitle } from "@hoalu/ui/card";
 import { Progress, ProgressIndicator, ProgressTrack } from "@hoalu/ui/progress";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@hoalu/ui/tooltip";
 import { cn } from "@hoalu/ui/utils";
+import { Button } from "@hoalu/walter/button";
 
 import { deleteEventDialog } from "#app/atoms/dialogs.ts";
 import { CurrencyValue } from "#app/components/currency-value.tsx";

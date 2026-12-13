@@ -33,24 +33,24 @@ When debug with browser, please refer to these addresses to access the applicati
 
 ### File Location Quick Lookup
 
-| What                     | Where                                                           | Size                          |
-| ------------------------ | --------------------------------------------------------------- | ----------------------------- |
-| Database schema          | `apps/api/src/db/schema.ts`                                     | 461 lines                     |
-| API client types         | `apps/app/src/lib/api-client.ts`                                | 170 lines                     |
-| Frontend schemas         | `apps/app/src/lib/schema.ts`                                    | 167 lines                     |
-| Dashboard read pipeline  | `apps/app/src/services/dashboard-model.ts`                      | 650 lines                     |
-| Read model (joins + FX)  | `apps/app/src/lib/read-model/index.ts`                          | -                             |
-| Dashboard date filter    | `apps/app/src/components/charts/dashboard-date-filter.tsx`      | -                             |
-| Range calendar primitive | `packages/ui/src/components/calendar-range.tsx`                 | -                             |
-| Date formatting          | `apps/app/src/helpers/format-date.ts`                           | -                             |
-| Query options            | `apps/app/src/services/query-options.ts`                        | 236 lines                     |
-| Mutations                | `apps/app/src/services/mutations.ts`                            | 1088 lines                    |
-| Auth setup               | `apps/api/src/lib/auth.ts`                                      | 177 lines                     |
-| Sync proxy               | `apps/api/src/modules/sync.ts`                                  | -                             |
-| Offline executor         | `apps/app/src/lib/offline/executor.ts`                          | -                             |
-| Collection persistence   | `apps/app/src/lib/collections/persistence.ts`                   | -                             |
-| Collections              | `apps/app/src/lib/collections/*.ts`                             | 9 files (7 + index + factory) |
-| Collection factory       | `apps/app/src/lib/collections/create-collection-factory.ts`     | 63 lines                      |
+| What                     | Where                                                       | Size                          |
+| ------------------------ | ----------------------------------------------------------- | ----------------------------- |
+| Database schema          | `apps/api/src/db/schema.ts`                                 | 461 lines                     |
+| API client types         | `apps/app/src/lib/api-client.ts`                            | 170 lines                     |
+| Frontend schemas         | `apps/app/src/lib/schema.ts`                                | 167 lines                     |
+| Dashboard read pipeline  | `apps/app/src/services/dashboard-model.ts`                  | 650 lines                     |
+| Read model (joins + FX)  | `apps/app/src/lib/read-model/index.ts`                      | -                             |
+| Dashboard date filter    | `apps/app/src/components/charts/dashboard-date-filter.tsx`  | -                             |
+| Range calendar primitive | `packages/ui/src/components/calendar-range.tsx`             | -                             |
+| Date formatting          | `apps/app/src/helpers/format-date.ts`                       | -                             |
+| Query options            | `apps/app/src/services/query-options.ts`                    | 236 lines                     |
+| Mutations                | `apps/app/src/services/mutations.ts`                        | 1088 lines                    |
+| Auth setup               | `apps/api/src/lib/auth.ts`                                  | 177 lines                     |
+| Sync proxy               | `apps/api/src/modules/sync.ts`                              | -                             |
+| Offline executor         | `apps/app/src/lib/offline/executor.ts`                      | -                             |
+| Collection persistence   | `apps/app/src/lib/collections/persistence.ts`               | -                             |
+| Collections              | `apps/app/src/lib/collections/*.ts`                         | 9 files (7 + index + factory) |
+| Collection factory       | `apps/app/src/lib/collections/create-collection-factory.ts` | 63 lines                      |
 
 Frontend component folders (`apps/app/src/components/`): `expenses` 6 files, `categories` 6,
 `wallets` 8, `recurring-bills` 8, `upcoming-bills` 3, `incomes` 2, `events` 9, `transactions` 6,
@@ -423,6 +423,30 @@ Style the data attributes it sets, not `:focus`:
 - `data-disabled`, `data-selected`, `data-pressed`, `data-open` / `data-closed` are the equivalents
   for the other states. `data-[x]:` arbitrary syntax still works but prefer the bare attribute.
 
+### ui-sdk Components (`packages/walter`)
+
+`@hoalu/walter` is the styled layer over ui-sdk's framework-free behaviors, replacing `@hoalu/ui`
+component by component. Its docs ship inside the package; resolve them from `packages/walter`:
+
+- `node_modules/@ui-sdk/react/docs/llms.txt` — the index. Read it before touching a component.
+- `node_modules/@ui-sdk/react/docs/core.md` — search by heading, never read top to bottom (800 KB+).
+  Read `docs/rendering.md` beside it for how the React adapter renders a primitive.
+
+Where it differs from Base UI:
+
+- **Popups use the browser top layer.** There is no Portal or Positioner part; `side`, `align` and
+  `sideOffset` go on the content part. `DialogPortal` survives in `walter` only as a no-op shim.
+- **Enter/exit is `data-starting-style` / `data-ending-style`**, not `data-[closed]:animate-in/out`.
+  Item state (`data-highlighted`, `data-selected`, `data-disabled`, `data-placeholder`) is unchanged.
+- **Polymorphism is `render`**, via `mergeProps` / `renderElement` / `PartProps` from
+  `@ui-sdk/react/primitive` — that is what `@hoalu/ui`'s `utils/base-ui.ts` shim used to be.
+- **Cascade order is load-bearing.** `@import "@ui-sdk/core/layer.css"` must stay above
+  `@import "tailwindcss"` in `packages/themes/src/index.css`, and `@hoalu/themes` must be imported
+  _before_ `tailwindcss` in `apps/app/src/styles/global.css`. Get either backwards and the `ui-sdk`
+  layer is declared last, so it outranks app utilities instead of losing to them. Verify with:
+  `node -e "const c=require('fs').readFileSync('<built css>','utf8');console.log(c.indexOf('@layer ui-sdk'))"`
+  — it must come before `@layer theme`.
+
 ### Sound (`packages/sound`)
 
 `@hoalu/sound` is the app's only source of interface sound: a palette of recipes synthesized live
@@ -473,6 +497,7 @@ descriptions the palette shows.
 | `@hoalu/tsconfig`  | `packages/tsconfig`  | Shared TypeScript configs                                                        |
 | `@hoalu/typekit`   | `packages/typekit`   | Type utilities                                                                   |
 | `@hoalu/ui`        | `packages/ui`        | Shared UI components (43 components)                                             |
+| `@hoalu/walter`    | `packages/walter`    | UI components over ui-sdk behaviors; the replacement for `@hoalu/ui`             |
 
 ---
 

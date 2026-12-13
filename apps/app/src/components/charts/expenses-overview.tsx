@@ -1,6 +1,5 @@
 import { datetime } from "@hoalu/datetime/datetime";
 import { DotsThreeVerticalIcon } from "@hoalu/icons/phosphor";
-import { Button } from "@hoalu/ui/button";
 import { Card, CardAction, CardContent, CardDescription, CardHeader } from "@hoalu/ui/card";
 import { type ChartConfig, ChartContainer, ChartTooltip } from "@hoalu/ui/chart";
 import {
@@ -11,6 +10,7 @@ import {
 } from "@hoalu/ui/dropdown-menu";
 import { toastManager } from "@hoalu/ui/toast";
 import { cn } from "@hoalu/ui/utils";
+import { Button } from "@hoalu/walter/button";
 import { useValue } from "@legendapp/state/react";
 import { getRouteApi } from "@tanstack/react-router";
 import { useMemo, useRef, useState } from "react";

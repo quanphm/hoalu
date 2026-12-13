@@ -1,5 +1,4 @@
 import { GithubLogoIcon, XLogoIcon } from "@hoalu/icons/phosphor";
-import { Button } from "@hoalu/ui/button";
 import {
 	Sidebar,
 	SidebarContent,
@@ -10,6 +9,7 @@ import {
 	SidebarMenuItem,
 	SidebarProvider,
 } from "@hoalu/ui/sidebar";
+import { Button } from "@hoalu/walter/button";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { useParams } from "@tanstack/react-router";
 

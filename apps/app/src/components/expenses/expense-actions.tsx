@@ -1,5 +1,4 @@
 import { CopyIcon, MagnifyingGlassIcon, TrashIcon, MoneyIcon } from "@hoalu/icons/phosphor";
-import { Button, type ButtonProps } from "@hoalu/ui/button";
 import {
 	DialogClose,
 	DialogDescription,
@@ -11,6 +10,7 @@ import {
 } from "@hoalu/ui/dialog";
 import { Input } from "@hoalu/ui/input";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@hoalu/ui/tooltip";
+import { Button, type ButtonProps } from "@hoalu/walter/button";
 import { useValue } from "@legendapp/state/react";
 import { Link, getRouteApi, useNavigate, useParams } from "@tanstack/react-router";
 

@@ -1,5 +1,5 @@
 import { TextBIcon, TextItalicIcon, ListIcon, ListNumbersIcon } from "@hoalu/icons/phosphor";
-import { Button } from "@hoalu/ui/button";
+import { Button } from "@hoalu/walter/button";
 import Placeholder from "@tiptap/extension-placeholder";
 import StarterKit from "@tiptap/starter-kit";
 

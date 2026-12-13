@@ -1,7 +1,7 @@
 import { PlusIcon } from "@hoalu/icons/phosphor";
-import { Button } from "@hoalu/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@hoalu/ui/dialog";
 import { useLocalStorage } from "@hoalu/ui/hooks";
+import { Button } from "@hoalu/walter/button";
 import { Link, useParams } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 

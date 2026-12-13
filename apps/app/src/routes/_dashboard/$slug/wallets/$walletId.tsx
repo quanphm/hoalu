@@ -1,6 +1,6 @@
 import { CaretDownIcon, CaretUpIcon, TrashIcon } from "@hoalu/icons/phosphor";
-import { Button } from "@hoalu/ui/button";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@hoalu/ui/tooltip";
+import { Button } from "@hoalu/walter/button";
 import { createFileRoute, useNavigate, useParams } from "@tanstack/react-router";
 import { useCallback, useEffectEvent, useRef } from "react";
 import { useHotkeys } from "react-hotkeys-hook";

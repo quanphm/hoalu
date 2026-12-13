@@ -1,6 +1,6 @@
 import { EyeIcon, EyeSlashIcon } from "@hoalu/icons/phosphor";
-import { Button, type ButtonProps } from "@hoalu/ui/button";
 import { cn } from "@hoalu/ui/utils";
+import { Button, type ButtonProps } from "@hoalu/walter/button";
 import { useValue } from "@legendapp/state/react";
 
 import { redactedAmount$ } from "#app/atoms/index.ts";

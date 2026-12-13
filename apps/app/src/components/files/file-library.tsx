@@ -5,9 +5,9 @@ import {
 	ImagesIcon,
 	MagnifyingGlassIcon,
 } from "@hoalu/icons/phosphor";
-import { Button } from "@hoalu/ui/button";
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@hoalu/ui/empty";
 import { Input } from "@hoalu/ui/input";
+import { Button } from "@hoalu/walter/button";
 import { useCallback, useDeferredValue, useMemo, useState } from "react";
 
 import { FileSheet, FileLoadMore } from "#app/components/files/file-sheet.tsx";

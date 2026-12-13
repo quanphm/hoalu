@@ -1,4 +1,3 @@
-import { Button } from "@hoalu/ui/button";
 import {
 	DialogClose,
 	DialogDescription,
@@ -9,6 +8,7 @@ import {
 	DialogTitle,
 } from "@hoalu/ui/dialog";
 import { Field as UIField, FieldGroup } from "@hoalu/ui/field";
+import { Button } from "@hoalu/walter/button";
 import { useValue } from "@legendapp/state/react";
 import { useNavigate, useParams } from "@tanstack/react-router";
 

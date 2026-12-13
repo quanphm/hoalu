@@ -1,6 +1,6 @@
 import { LightningIcon } from "@hoalu/icons/phosphor";
-import { Button, type ButtonProps } from "@hoalu/ui/button";
 import { DialogHeader, DialogHeaderAction, DialogPopup, DialogTitle } from "@hoalu/ui/dialog";
+import { Button, type ButtonProps } from "@hoalu/walter/button";
 
 import { quickExpenseDialog } from "#app/atoms/dialogs.ts";
 import { QuickExpensesForm } from "#app/components/quick-expenses/quick-expenses-form.tsx";

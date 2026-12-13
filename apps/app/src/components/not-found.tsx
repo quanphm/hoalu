@@ -1,4 +1,4 @@
-import { Button } from "@hoalu/ui/button";
+import { Button } from "@hoalu/walter/button";
 import { Link } from "@tanstack/react-router";
 
 import { SuperCenteredLayout } from "#app/components/layouts/super-centered-layout.tsx";

@@ -1,6 +1,5 @@
 import { toLocalISOString } from "@hoalu/datetime/datetime";
 import { DotsThreeVerticalIcon } from "@hoalu/icons/phosphor";
-import { Button } from "@hoalu/ui/button";
 import {
 	DropdownMenu,
 	DropdownMenuContent,
@@ -9,6 +8,7 @@ import {
 } from "@hoalu/ui/dropdown-menu";
 import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "@hoalu/ui/empty";
 import { cn } from "@hoalu/ui/utils";
+import { Button } from "@hoalu/walter/button";
 import { useNavigate, getRouteApi } from "@tanstack/react-router";
 
 import { draftExpense$, logPayment$ } from "#app/atoms/index.ts";

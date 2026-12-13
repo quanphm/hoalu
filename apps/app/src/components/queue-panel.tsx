@@ -6,8 +6,8 @@ import {
 	LightningIcon,
 	XIcon,
 } from "@hoalu/icons/phosphor";
-import { Button } from "@hoalu/ui/button";
 import { cn } from "@hoalu/ui/utils";
+import { Button } from "@hoalu/walter/button";
 import { useNavigate, useParams } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 

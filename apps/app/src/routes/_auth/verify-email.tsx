@@ -1,4 +1,4 @@
-import { Button } from "@hoalu/ui/button";
+import { Button } from "@hoalu/walter/button";
 import { createFileRoute, type ErrorComponentProps, Link, redirect } from "@tanstack/react-router";
 import * as z from "zod";
 

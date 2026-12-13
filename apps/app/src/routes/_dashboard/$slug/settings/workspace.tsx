@@ -1,5 +1,5 @@
-import { Button } from "@hoalu/ui/button";
 import { toastManager } from "@hoalu/ui/toast";
+import { Button } from "@hoalu/walter/button";
 import { useQuery, useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 

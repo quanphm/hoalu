@@ -1,5 +1,5 @@
-import { Button } from "@hoalu/ui/button";
 import { cn } from "@hoalu/ui/utils";
+import { Button } from "@hoalu/walter/button";
 import { createFileRoute, Link, Outlet, useMatches } from "@tanstack/react-router";
 import { useRef } from "react";
 

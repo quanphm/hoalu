@@ -1,6 +1,5 @@
 import { DotsThreeVerticalIcon } from "@hoalu/icons/phosphor";
 import { Badge } from "@hoalu/ui/badge";
-import { Button } from "@hoalu/ui/button";
 import {
 	DropdownMenu,
 	DropdownMenuContent,
@@ -10,6 +9,7 @@ import {
 import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "@hoalu/ui/empty";
 import { useBreakpoints } from "@hoalu/ui/hooks";
 import { cn } from "@hoalu/ui/utils";
+import { Button } from "@hoalu/walter/button";
 import { useNavigate, useParams } from "@tanstack/react-router";
 import { type ColumnDef } from "@tanstack/react-table";
 import { memo, useCallback, useMemo, type MutableRefObject, type ReactNode } from "react";

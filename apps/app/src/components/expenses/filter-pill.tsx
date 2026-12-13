@@ -1,7 +1,7 @@
 import { CaretDownIcon, CheckIcon, XIcon } from "@hoalu/icons/phosphor";
-import { Button } from "@hoalu/ui/button";
 import { Combobox, ComboboxItem, ComboboxTrigger } from "@hoalu/ui/combobox";
 import { cn } from "@hoalu/ui/utils";
+import { Button } from "@hoalu/walter/button";
 
 import { PillPickerPanel, type PillOption } from "#app/components/forms/pill-picker.tsx";
 import { pillClass } from "#app/components/forms/pill.tsx";

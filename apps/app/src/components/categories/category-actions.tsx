@@ -1,6 +1,5 @@
 import { CaretDownIcon, CaretUpIcon, MagnifyingGlassIcon, TrashIcon } from "@hoalu/icons/phosphor";
 import { Badge } from "@hoalu/ui/badge";
-import { Button } from "@hoalu/ui/button";
 import {
 	DialogClose,
 	DialogFooter,
@@ -13,6 +12,7 @@ import { Field as UIField, FieldGroup } from "@hoalu/ui/field";
 import { Input } from "@hoalu/ui/input";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@hoalu/ui/tooltip";
 import { cn } from "@hoalu/ui/utils";
+import { Button } from "@hoalu/walter/button";
 import { useValue } from "@legendapp/state/react";
 import { useNavigate, useParams } from "@tanstack/react-router";
 

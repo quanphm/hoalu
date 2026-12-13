@@ -1,5 +1,4 @@
 import { ScanIcon } from "@hoalu/icons/phosphor";
-import { Button, type ButtonProps } from "@hoalu/ui/button";
 import {
 	DialogDescription,
 	DialogHeader,
@@ -7,6 +6,7 @@ import {
 	DialogPopup,
 	DialogTitle,
 } from "@hoalu/ui/dialog";
+import { Button, type ButtonProps } from "@hoalu/walter/button";
 
 import { scanReceiptDialog } from "#app/atoms/dialogs.ts";
 import { ReceiptScanner } from "#app/components/receipt/receipt-scanner.tsx";

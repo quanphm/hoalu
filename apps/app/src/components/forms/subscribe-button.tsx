@@ -1,4 +1,4 @@
-import { Button, type ButtonProps } from "@hoalu/ui/button";
+import { Button, type ButtonProps } from "@hoalu/walter/button";
 
 import { useFormContext } from "#app/components/forms/context.ts";
 

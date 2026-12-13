@@ -1,6 +1,5 @@
 import { datetime } from "@hoalu/datetime/datetime";
 import { DotsThreeIcon } from "@hoalu/icons/phosphor";
-import { Button } from "@hoalu/ui/button";
 import {
 	Dialog,
 	DialogClose,
@@ -17,6 +16,7 @@ import {
 	DropdownMenuItem,
 	DropdownMenuTrigger,
 } from "@hoalu/ui/dropdown-menu";
+import { Button } from "@hoalu/walter/button";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { getRouteApi } from "@tanstack/react-router";
 import { createColumnHelper, type Row } from "@tanstack/react-table";

@@ -5,7 +5,6 @@ import {
 	DotsThreeVerticalIcon,
 	WalletIcon as CashIcon,
 } from "@hoalu/icons/phosphor";
-import { Button } from "@hoalu/ui/button";
 import {
 	DialogClose,
 	DialogFooter,
@@ -21,6 +20,7 @@ import {
 	DropdownMenuTrigger,
 } from "@hoalu/ui/dropdown-menu";
 import { cn } from "@hoalu/ui/utils";
+import { Button } from "@hoalu/walter/button";
 import { useValue } from "@legendapp/state/react";
 import { useNavigate, useParams } from "@tanstack/react-router";
 

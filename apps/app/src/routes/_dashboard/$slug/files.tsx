@@ -1,6 +1,6 @@
 import { WifiSlashIcon } from "@hoalu/icons/phosphor";
-import { Button } from "@hoalu/ui/button";
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@hoalu/ui/empty";
+import { Button } from "@hoalu/walter/button";
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";

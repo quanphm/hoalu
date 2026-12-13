@@ -1,7 +1,7 @@
 import { XIcon } from "@hoalu/icons/phosphor";
-import { Button } from "@hoalu/ui/button";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@hoalu/ui/tooltip";
 import { cn } from "@hoalu/ui/utils";
+import { Button } from "@hoalu/walter/button";
 import { getRouteApi, useNavigate } from "@tanstack/react-router";
 
 import type { ReactNode } from "react";

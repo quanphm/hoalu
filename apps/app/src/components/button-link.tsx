@@ -1,4 +1,4 @@
-import { Button, type ButtonProps } from "@hoalu/ui/button";
+import { Button, type ButtonProps } from "@hoalu/walter/button";
 import { createLink, type LinkComponent } from "@tanstack/react-router";
 
 const ButtonLinkComponent = (props: ButtonProps) => {

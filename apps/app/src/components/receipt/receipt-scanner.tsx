@@ -1,7 +1,7 @@
 import { FileTextIcon, UploadIcon, XIcon, WarningCircleIcon } from "@hoalu/icons/phosphor";
 import { Alert, AlertDescription, AlertTitle } from "@hoalu/ui/alert";
-import { Button } from "@hoalu/ui/button";
 import { cn } from "@hoalu/ui/utils";
+import { Button } from "@hoalu/walter/button";
 import { useCallback, useRef, useState } from "react";
 
 import { scanReceiptDialog } from "#app/atoms/dialogs.ts";

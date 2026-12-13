@@ -1,6 +1,5 @@
 import { datetime } from "@hoalu/datetime/datetime";
 import { ArrowSquareOutIcon, CaretLeftIcon, CaretRightIcon } from "@hoalu/icons/phosphor";
-import { Button } from "@hoalu/ui/button";
 import {
 	Dialog,
 	DialogContent,
@@ -9,6 +8,7 @@ import {
 	DialogHeaderAction,
 	DialogTitle,
 } from "@hoalu/ui/dialog";
+import { Button } from "@hoalu/walter/button";
 import { Link, useParams } from "@tanstack/react-router";
 import { useCallback, useEffect } from "react";
 

@@ -1,5 +1,5 @@
 import { PaperclipIcon, XIcon } from "@hoalu/icons/phosphor";
-import { Button } from "@hoalu/ui/button";
+import { Button } from "@hoalu/walter/button";
 import { type ReactNode, forwardRef, useImperativeHandle } from "react";
 
 import { useFilesUpload } from "#app/components/files/use-files-upload.ts";

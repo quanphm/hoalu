@@ -1,5 +1,4 @@
 import { CalendarStarIcon, PlusIcon } from "@hoalu/icons/phosphor";
-import { Button } from "@hoalu/ui/button";
 import {
 	Dialog,
 	DialogContent,
@@ -8,6 +7,7 @@ import {
 	DialogTitle,
 	DialogTrigger,
 } from "@hoalu/ui/dialog";
+import { Button } from "@hoalu/walter/button";
 import { Link, useParams } from "@tanstack/react-router";
 import { useState } from "react";
 

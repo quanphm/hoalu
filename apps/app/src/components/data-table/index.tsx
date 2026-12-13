@@ -1,5 +1,4 @@
 import { CaretDownIcon, CaretRightIcon } from "@hoalu/icons/phosphor";
-import { Button } from "@hoalu/ui/button";
 import {
 	Table,
 	TableBody,
@@ -10,6 +9,7 @@ import {
 	TableRow,
 } from "@hoalu/ui/table";
 import { cn } from "@hoalu/ui/utils";
+import { Button } from "@hoalu/walter/button";
 import {
 	type ColumnDef,
 	flexRender,

@@ -7,12 +7,12 @@ import {
 	WalletIcon,
 	XIcon,
 } from "@hoalu/icons/phosphor";
-import { Button } from "@hoalu/ui/button";
 import { RangeCalendar } from "@hoalu/ui/calendar-range";
 import { Label } from "@hoalu/ui/label";
 import { NumberField, NumberFieldGroup, NumberFieldInput } from "@hoalu/ui/number-field";
 import { Popover, PopoverContent, PopoverTrigger } from "@hoalu/ui/popover";
 import { cn } from "@hoalu/ui/utils";
+import { Button } from "@hoalu/walter/button";
 import { useValue } from "@legendapp/state/react";
 import { getRouteApi } from "@tanstack/react-router";
 import { useId } from "react";

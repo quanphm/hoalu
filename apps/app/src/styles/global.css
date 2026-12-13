@@ -1,5 +1,5 @@
-@import "tailwindcss";
 @import "@hoalu/themes";
+@import "tailwindcss";
 
 @import "./font-inter.css";
 
@@ -8,6 +8,7 @@
 @import "./typography.css";
 
 @source "../../../../packages/ui/**/*.{ts,tsx}";
+@source "../../../../packages/walter/**/*.{ts,tsx}";
 
 /* A row that only ever moves sideways. `overflow-x: auto` alone computes `overflow-y: auto` too, which
    makes the row drift vertically under a thumb: the 44px coarse-pointer hit area on every button

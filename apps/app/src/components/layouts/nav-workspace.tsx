@@ -10,7 +10,6 @@ import {
 	UsersIcon,
 	WalletIcon,
 } from "@hoalu/icons/phosphor";
-import { Button } from "@hoalu/ui/button";
 import {
 	SidebarGroup,
 	SidebarGroupContent,
@@ -19,6 +18,7 @@ import {
 	SidebarMenuButton,
 	SidebarMenuItem,
 } from "@hoalu/ui/sidebar";
+import { Button } from "@hoalu/walter/button";
 import { Link, useParams } from "@tanstack/react-router";
 
 import { commandPaletteOpen$ } from "#app/atoms/index.ts";

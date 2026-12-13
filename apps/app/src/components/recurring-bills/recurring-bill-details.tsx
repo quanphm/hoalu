@@ -6,8 +6,8 @@ import {
 	TrashIcon,
 	XIcon,
 } from "@hoalu/icons/phosphor";
-import { Button } from "@hoalu/ui/button";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@hoalu/ui/tooltip";
+import { Button } from "@hoalu/walter/button";
 
 import {
 	archiveRecurringBillDialog,
