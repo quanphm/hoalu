@@ -423,6 +423,34 @@ Style the data attributes it sets, not `:focus`:
 - `data-disabled`, `data-selected`, `data-pressed`, `data-open` / `data-closed` are the equivalents
   for the other states. `data-[x]:` arbitrary syntax still works but prefer the bare attribute.
 
+### Sound (`packages/sound`)
+
+`@hoalu/sound` is the app's only source of interface sound: a palette of recipes synthesized live
+with the Web Audio API — no audio files, no generated assets, one lazy `AudioContext`.
+
+- **A sound is data.** Each entry in `packages/sound/src/recipes.ts:1` is a `SoundRecipe` — layered
+  oscillators and filtered noise plus an optional shimmer tail. Adding a sound means adding an
+  entry; the engine, the binding and the studio all read that object and change nothing.
+- **Loudness lives in the recipe.** `masterGain` is the level it plays at; the engine applies no
+  hidden trim, so what the studio plays is what ships and the numbers mean what they say.
+- **One sound language.** Struck wood and mallet: sine/triangle bodies, a bandpassed noise transient
+  for the mallet or click, pentatonic or triadic intervals, dry (no shimmer unless a reveal wants a
+  tail), 0.1–0.5 s. Noise layers need a few times a tone's `peak` to render as loud — the filter eats
+  most of it. Pinned pitch names (`E5`, `A5 * 4` for a bar's fourth partial) keep intervals readable.
+- **Play imperatively** through `lib/sound-effects.ts` (`playConfirmSound`, `playDropSound`) or
+  `play("chime")`. Never call `new AudioContext()` in app code.
+- **Or declaratively**, for interactions that are not a completed action: `data-sound-hover`
+  (fine pointer, throttled to one per 150 ms), `data-sound-press`, `data-sound-release`,
+  `data-sound-toggle`. `bind()` runs once in `providers/ui-provider.tsx`; the attribute value names
+  the sound and an empty value takes the interaction's default.
+- **The preference is the app's.** `setEnabled` / `setVolume` apply it, the package never stores it.
+
+Review and build sounds in the studio: `pnpm dev:studio` (also started by `pnpm dev`) at
+`http://localhost:5180` or `https://sound.hoalu.localhost`. It renders each recipe's envelope,
+auditions edits as you drag, solos a single layer, and prints the recipe block — paste that into
+`recipes.ts` and the sound ships. `packages/sound/studio/src/notes.ts` holds the one-line
+descriptions the palette shows.
+
 ## Packages
 
 | Package            | Path                 | Purpose                                                                          |
@@ -439,6 +467,7 @@ Style the data attributes it sets, not `:focus`:
 | `@hoalu/icons`     | `packages/icons`     | Icon sets (Phosphor, Tabler, Nucleo, Meteocons, Social)                          |
 | `@hoalu/ids`       | `packages/ids`       | ID generation & slug utilities (`#ids/*`)                                        |
 | `@hoalu/schema`    | `packages/schema`    | Shared Zod schemas & enums (`#schema/*`)                                         |
+| `@hoalu/sound`     | `packages/sound`     | Interaction sound palette, Web Audio engine, `data-sound-*` binding, studio      |
 | `@hoalu/stdlib`    | `packages/stdlib`    | Cross-cutting utilities: try-catch, io (`#stdlib/*`)                             |
 | `@hoalu/themes`    | `packages/themes`    | CSS theme layers                                                                 |
 | `@hoalu/tsconfig`  | `packages/tsconfig`  | Shared TypeScript configs                                                        |

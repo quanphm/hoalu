@@ -376,6 +376,9 @@ importers:
       '@hoalu/schema':
         specifier: workspace:*
         version: link:../../packages/schema
+      '@hoalu/sound':
+        specifier: workspace:*
+        version: link:../../packages/sound
       '@hoalu/stdlib':
         specifier: workspace:*
         version: link:../../packages/stdlib
@@ -463,9 +466,6 @@ importers:
       class-variance-authority:
         specifier: ^0.7.1
         version: 0.7.1
-      cuelume:
-        specifier: ^0.1.2
-        version: 0.1.2
       frimousse:
         specifier: ^0.3.0
         version: 0.3.0(react@19.3.1)(typescript@7.0.2)
@@ -689,6 +689,49 @@ importers:
       '@hoalu/tsconfig':
         specifier: workspace:*
         version: link:../tsconfig
+
+  packages/sound:
+    dependencies:
+      '@hoalu/icons':
+        specifier: workspace:*
+        version: link:../icons
+      '@hoalu/ui':
+        specifier: workspace:*
+        version: link:../ui
+      '@hoalu/walter':
+        specifier: workspace:*
+        version: link:../walter
+      react:
+        specifier: 'catalog:'
+        version: 19.3.1
+      react-dom:
+        specifier: 'catalog:'
+        version: 19.3.1(react@19.3.1)
+    devDependencies:
+      '@hoalu/themes':
+        specifier: workspace:*
+        version: link:../themes
+      '@hoalu/tsconfig':
+        specifier: workspace:*
+        version: link:../tsconfig
+      '@tailwindcss/vite':
+        specifier: ^4.3.5
+        version: 4.3.5(vite@8.4.1(@types/node@25.9.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.49.0)(tsx@4.23.15)(yaml@2.9.1))
+      '@types/react':
+        specifier: 'catalog:'
+        version: 19.3.3
+      '@types/react-dom':
+        specifier: 'catalog:'
+        version: 19.3.0(@types/react@19.3.3)
+      '@vitejs/plugin-react':
+        specifier: ^6.3.1
+        version: 6.3.1(vite@8.4.1(@types/node@25.9.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.49.0)(tsx@4.23.15)(yaml@2.9.1))
+      tailwindcss:
+        specifier: 'catalog:'
+        version: 4.3.5
+      vite:
+        specifier: ^8.4.1
+        version: 8.4.1(@types/node@25.9.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.49.0)(tsx@4.23.15)(yaml@2.9.1)
 
   packages/stdlib:
     devDependencies:
@@ -4769,9 +4812,6 @@ packages:
 
   csstype@3.2.3:
     resolution: {integrity: sha512-z1HGKcYy2xA8AGQfwrn0PAy+PB7X/GSj3UVJW9qKyn43xWa+gl5nXmU4qqLMRzWVLFC8KusUX8T/0kCiOYpAIQ==}
-
-  cuelume@0.1.2:
-    resolution: {integrity: sha512-VxL0k9l1fyKGot3VKM+wm5Xd2K75fVeBHdNTrR1EHiqKRtD6S5Dxy/vY7hwl9gXp3QT/TIywFXUos77n39YZVQ==}
 
   d3-array@3.2.4:
     resolution: {integrity: sha512-tdQAmyA18i4J7wprpYq8ClcxZy3SC31QMeByyCFyRt7BVHdREQZ5lpzoe5mFEYZUWe+oq8HBvk9JjpibyEV4Jg==}
@@ -10460,8 +10500,6 @@ snapshots:
   cssesc@3.0.0: {}
 
   csstype@3.2.3: {}
-
-  cuelume@0.1.2: {}
 
   d3-array@3.2.4:
     dependencies:

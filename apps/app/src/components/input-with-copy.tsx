@@ -2,8 +2,9 @@ import { CheckIcon, CopyIcon } from "@hoalu/icons/phosphor";
 import { Input } from "@hoalu/ui/input";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@hoalu/ui/tooltip";
 import { cn } from "@hoalu/ui/utils";
-import { play } from "cuelume";
 import { useId, useRef, useState } from "react";
+
+import { playConfirmSound } from "#app/lib/sound-effects.ts";
 
 export function InputWithCopy({ value }: { value: string }) {
 	const id = useId();
@@ -12,8 +13,8 @@ export function InputWithCopy({ value }: { value: string }) {
 
 	const handleCopy = () => {
 		if (inputRef.current) {
-			navigator.clipboard.writeText(inputRef.current.value);
-			play("success");
+			void navigator.clipboard.writeText(inputRef.current.value);
+			playConfirmSound();
 			setCopied(true);
 			setTimeout(() => setCopied(false), 1500);
 		}
