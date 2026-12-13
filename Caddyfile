@@ -7,8 +7,3 @@ hoalu.localhost {
 minio.hoalu.localhost {
 	reverse_proxy localhost:9001
 }
-
-sound.hoalu.localhost {
-	reverse_proxy localhost:5180
-	encode gzip
-}

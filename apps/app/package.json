@@ -22,7 +22,6 @@
 		"@hoalu/icons": "workspace:*",
 		"@hoalu/ids": "workspace:*",
 		"@hoalu/schema": "workspace:*",
-		"@hoalu/sound": "workspace:*",
 		"@hoalu/stdlib": "workspace:*",
 		"@hoalu/ui": "workspace:*",
 		"@hoalu/walter": "workspace:*",

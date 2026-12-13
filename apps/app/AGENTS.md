@@ -31,7 +31,6 @@ Hoalu frontend react app.
 - **Dev Tools**: TanStack Query DevTools, Router DevTools, Form DevTools, React Query DevTools
 - **Build Tool**: Vite v8+ with SWC for fast compilation
 - **Hotkeys**: react-hotkeys-hook v5.3+
-- **Sound Effects**: `@hoalu/sound` recipes, played through (`lib/sound-effects.ts`)
 - **Haptics**: `web-haptics` library + custom `haptics-provider.tsx`
 - **Fuzzy Search**: `@leeoniya/ufuzzy` for client-side search
 - **Linting**: oxlint (no ESLint)
@@ -53,7 +52,6 @@ Hoalu frontend react app.
   - `src/lib/offline/executor.ts` - Offline executor per workspace (outbox + mutation functions)
   - `src/lib/offline/mutation-fns.ts` - Row → API payload mapping and `awaitTxId` reconciliation
   - `src/lib/query-persistence.ts` - Persists session + workspace queries so an offline reload can boot
-  - `src/lib/sound-effects.ts` - Named sound cues; the palette, engine and studio live in `@hoalu/sound`
   - `src/hooks/use-queue.ts` - Queue subscription hooks
   - `src/hooks/use-workspace.ts` - Workspace context hook (slug-based)
   - `src/hooks/use-receipt-scan.ts` - Receipt scanning hook

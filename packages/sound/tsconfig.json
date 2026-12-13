@@ -1,9 +1,0 @@
-{
-	"extends": "@hoalu/tsconfig/vite.json",
-	"compilerOptions": {
-		"rootDir": ".",
-		"jsx": "react-jsx"
-	},
-	"include": ["src", "studio", "vite.config.ts"],
-	"exclude": ["src/**/*.test.ts"]
-}

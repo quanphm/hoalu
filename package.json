@@ -3,9 +3,8 @@
 	"private": true,
 	"scripts": {
 		"build": "turbo run build",
-		"dev": "turbo run dev --filter=\"./apps/*\" --filter=\"@hoalu/sound\"",
+		"dev": "turbo run dev --filter=\"./apps/*\"",
 		"dev:apps": "node scripts/dev.ts",
-		"dev:studio": "pnpm --filter @hoalu/sound dev",
 		"docker:up": "cd deployments && docker compose -f docker-compose.local.yml up -d --build",
 		"docker:down": "cd deployments && docker compose -f docker-compose.local.yml down",
 		"lint": "oxlint",

@@ -15,7 +15,7 @@ interface LocalMutationOptions<TInput, TVars> {
 	mutationFnName: string;
 	prepare: (input: TInput) => TVars;
 	onMutate: (vars: TVars) => void;
-	success: { title: string; haptic?: HapticInput; sound?: () => void };
+	success: { title: string; haptic?: HapticInput };
 }
 
 function showError(error: Error) {
@@ -52,9 +52,8 @@ export function useLocalMutation<TInput, TVars>(options: LocalMutationOptions<TI
 			return vars;
 		},
 		onSuccess: () => {
-			const { title, haptic, sound } = options.success;
+			const { title, haptic } = options.success;
 			void haptics.trigger(haptic ?? "success");
-			sound?.();
 			toastManager.add({ title, type: "success" });
 		},
 	});

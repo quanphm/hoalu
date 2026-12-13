@@ -20,7 +20,6 @@ import {
 import { MUTATION_FNS } from "#app/lib/offline/mutation-fns.ts";
 import { useCurrentUserId, useLocalMutation } from "#app/lib/offline/use-local-mutation.ts";
 import { fileKeys, workspaceKeys } from "#app/lib/query-key-factory.ts";
-import { playConfirmSound, playDropSound } from "#app/lib/sound-effects.ts";
 
 import type { SyncedExpense } from "#app/components/expenses/use-expenses.ts";
 import type { SyncedIncome } from "#app/components/incomes/use-incomes.ts";
@@ -218,7 +217,6 @@ export function useRemoveMember() {
 		},
 		onSuccess: async () => {
 			void haptics.trigger("warning");
-			playDropSound();
 			queryClient.removeQueries({ queryKey: workspaceKeys.all });
 			void queryClient.invalidateQueries({ queryKey: workspaceKeys.all });
 		},
@@ -247,7 +245,6 @@ export function useCancelInvitation() {
 		},
 		onSuccess: () => {
 			void haptics.trigger("warning");
-			playDropSound();
 			void queryClient.invalidateQueries({ queryKey: workspaceKeys.withSlug(slug) });
 		},
 		onError: (error) => {
@@ -299,7 +296,7 @@ export function useCreateExpense() {
 				created_at: new Date().toISOString(),
 			});
 		},
-		success: { title: "Expense created.", sound: playConfirmSound },
+		success: { title: "Expense created." },
 	});
 }
 
@@ -328,7 +325,7 @@ export function useEditExpense() {
 				if (payload.eventId !== undefined) draft.event_id = payload.eventId;
 			});
 		},
-		success: { title: "Expense updated.", sound: playConfirmSound },
+		success: { title: "Expense updated." },
 	});
 }
 
@@ -342,7 +339,7 @@ export function useDeleteExpense() {
 		onMutate: ({ id }) => {
 			collection.delete(id);
 		},
-		success: { title: "Expense deleted.", haptic: "warning", sound: playDropSound },
+		success: { title: "Expense deleted.", haptic: "warning" },
 	});
 }
 
@@ -401,7 +398,7 @@ export function useCreateIncome() {
 				updated_at: timestamp,
 			});
 		},
-		success: { title: "Income created.", sound: playConfirmSound },
+		success: { title: "Income created." },
 	});
 }
 
@@ -428,7 +425,7 @@ export function useEditIncome() {
 				draft.updated_at = new Date().toISOString();
 			});
 		},
-		success: { title: "Income updated.", sound: playConfirmSound },
+		success: { title: "Income updated." },
 	});
 }
 
@@ -442,7 +439,7 @@ export function useDeleteIncome() {
 		onMutate: ({ id }) => {
 			collection.delete(id);
 		},
-		success: { title: "Income deleted.", haptic: "warning", sound: playDropSound },
+		success: { title: "Income deleted.", haptic: "warning" },
 	});
 }
 
@@ -520,7 +517,7 @@ export function useCreateRecurringBill() {
 				updated_at: timestamp,
 			});
 		},
-		success: { title: "Recurring bill created.", sound: playConfirmSound },
+		success: { title: "Recurring bill created." },
 	});
 }
 
@@ -580,7 +577,7 @@ export function useSetUpRecurringBill() {
 				draft.recurring_bill_id = billId;
 			});
 		},
-		success: { title: "Recurring bill set up.", sound: playConfirmSound },
+		success: { title: "Recurring bill set up." },
 	});
 }
 
@@ -613,7 +610,7 @@ export function useEditRecurringBill() {
 				draft.updated_at = new Date().toISOString();
 			});
 		},
-		success: { title: "Recurring bill updated.", sound: playConfirmSound },
+		success: { title: "Recurring bill updated." },
 	});
 }
 
@@ -630,7 +627,7 @@ export function useArchiveRecurringBill() {
 				draft.updated_at = new Date().toISOString();
 			});
 		},
-		success: { title: "Recurring bill removed.", haptic: "warning", sound: playDropSound },
+		success: { title: "Recurring bill removed.", haptic: "warning" },
 	});
 }
 
@@ -647,7 +644,7 @@ export function useUnarchiveRecurringBill() {
 				draft.updated_at = new Date().toISOString();
 			});
 		},
-		success: { title: "Recurring bill restored.", sound: playConfirmSound },
+		success: { title: "Recurring bill restored." },
 	});
 }
 
@@ -661,7 +658,7 @@ export function useDeleteRecurringBill() {
 		onMutate: ({ id }) => {
 			collection.delete(id);
 		},
-		success: { title: "Recurring bill deleted.", haptic: "warning", sound: playDropSound },
+		success: { title: "Recurring bill deleted.", haptic: "warning" },
 	});
 }
 
@@ -701,7 +698,7 @@ export function useCreateEvent() {
 				updated_at: timestamp,
 			});
 		},
-		success: { title: "Event created.", sound: playConfirmSound },
+		success: { title: "Event created." },
 	});
 }
 
@@ -727,7 +724,7 @@ export function useEditEvent() {
 				draft.updated_at = new Date().toISOString();
 			});
 		},
-		success: { title: "Event updated.", sound: playConfirmSound },
+		success: { title: "Event updated." },
 	});
 }
 
@@ -741,7 +738,7 @@ export function useDeleteEvent() {
 		onMutate: ({ id }) => {
 			collection.delete(id);
 		},
-		success: { title: "Event deleted.", haptic: "warning", sound: playDropSound },
+		success: { title: "Event deleted.", haptic: "warning" },
 	});
 }
 
@@ -877,7 +874,7 @@ export function useCreateWallet() {
 					created_at: new Date().toISOString(),
 				});
 			},
-			success: { title: "Wallet created.", sound: playConfirmSound },
+			success: { title: "Wallet created." },
 		},
 	);
 }
@@ -901,7 +898,7 @@ export function useEditWallet() {
 				if (payload.isActive !== undefined) draft.is_active = payload.isActive;
 			});
 		},
-		success: { title: "Wallet updated.", sound: playConfirmSound },
+		success: { title: "Wallet updated." },
 	});
 }
 
@@ -915,7 +912,7 @@ export function useDeleteWallet() {
 		onMutate: ({ id }) => {
 			collection.delete(id);
 		},
-		success: { title: "Wallet deleted.", haptic: "warning", sound: playDropSound },
+		success: { title: "Wallet deleted.", haptic: "warning" },
 	});
 }
 
@@ -942,7 +939,7 @@ export function useCreateCategory() {
 				type: payload.type,
 			});
 		},
-		success: { title: "Category created.", sound: playConfirmSound },
+		success: { title: "Category created." },
 	});
 }
 
@@ -963,7 +960,7 @@ export function useEditCategory() {
 				if (payload.color !== undefined) draft.color = payload.color;
 			});
 		},
-		success: { title: "Category updated.", sound: playConfirmSound },
+		success: { title: "Category updated." },
 	});
 }
 
@@ -977,6 +974,6 @@ export function useDeleteCategory() {
 		onMutate: ({ id }) => {
 			collection.delete(id);
 		},
-		success: { title: "Category deleted.", haptic: "warning", sound: playDropSound },
+		success: { title: "Category deleted.", haptic: "warning" },
 	});
 }

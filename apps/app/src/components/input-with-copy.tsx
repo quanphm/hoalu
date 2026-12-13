@@ -4,8 +4,6 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@hoalu/ui/tooltip";
 import { cn } from "@hoalu/ui/utils";
 import { useId, useRef, useState } from "react";
 
-import { playConfirmSound } from "#app/lib/sound-effects.ts";
-
 export function InputWithCopy({ value }: { value: string }) {
 	const id = useId();
 	const [copied, setCopied] = useState<boolean>(false);
@@ -14,7 +12,6 @@ export function InputWithCopy({ value }: { value: string }) {
 	const handleCopy = () => {
 		if (inputRef.current) {
 			void navigator.clipboard.writeText(inputRef.current.value);
-			playConfirmSound();
 			setCopied(true);
 			setTimeout(() => setCopied(false), 1500);
 		}
