@@ -24,6 +24,7 @@
 		"@hoalu/schema": "workspace:*",
 		"@hoalu/stdlib": "workspace:*",
 		"@hoalu/ui": "workspace:*",
+		"@hoalu/walter": "workspace:*",
 		"@journeyapps/wa-sqlite": "^1.4.1",
 		"@leeoniya/ufuzzy": "^1.0.19",
 		"@legendapp/state": "3.0.0-beta.47",

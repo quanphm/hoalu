@@ -1,0 +1,24 @@
+{
+	"name": "@hoalu/walter",
+	"version": "0.36.0",
+	"private": true,
+	"sideEffects": false,
+	"exports": {
+		"./utils": "./src/utils/index.ts",
+		"./button": "./src/components/button.tsx"
+	},
+	"dependencies": {
+		"@ui-sdk/core": "0.1.0-beta.25",
+		"@ui-sdk/react": "0.1.0-beta.25",
+		"class-variance-authority": "^0.7.1",
+		"clsx": "^2.1.1",
+		"tailwind-merge": "^3.7.3"
+	},
+	"devDependencies": {
+		"@hoalu/tsconfig": "workspace:*",
+		"@types/react": "catalog:"
+	},
+	"peerDependencies": {
+		"react": "catalog:"
+	}
+}
